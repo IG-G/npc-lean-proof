@@ -44,7 +44,18 @@ PROFILE_RESULTS = [
     "Count.Profile.genusTest_ge_complete", "Count.Profile.genusTest_le_complete",
     "Count.Profile.classifications",
 ]
+BILINEAR_RESULTS = [
+    "Bilinear.Check.verified_eq", "Bilinear.exhaustive",
+    "Bilinear.Separation.excluded", "Bilinear.all_coords", "Bilinear.coord_inj",
+    "Bilinear.cycleLength_spec", "Bilinear.cube_split", "Bilinear.orbit_partition",
+    "Bilinear.labelled", "Bilinear.level_size", "Bilinear.construction",
+    "Bilinear.universal", "Bilinear.addition", "Bilinear.Audit.count_eq",
+    "Bilinear.Audit.plain_size", "Bilinear.Audit.plain", "Bilinear.numerical_support",
+    "Bilinear.support_four", "Bilinear.support_five", "Bilinear.mixed_bounds",
+    "Bilinear.five_coefficients",
+]
 REQUIRED = {
+    *BILINEAR_RESULTS,
     *PROFILE_RESULTS,
     "GraphSAT.sat_iff_colourable", "GraphSlots.selectWiring",
     "Lift.reverse", "Lift.numberedBijection", "Reduction.graph_iff",
