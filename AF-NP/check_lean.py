@@ -53,6 +53,8 @@ BILINEAR_RESULTS = [
     "Bilinear.Audit.plain_size", "Bilinear.Audit.plain", "Bilinear.numerical_support",
     "Bilinear.support_four", "Bilinear.support_five", "Bilinear.mixed_bounds",
     "Bilinear.five_coefficients",
+    "Bilinear.Paper.cycles_eq", "Bilinear.Paper.thirds_eq", "Bilinear.Paper.size",
+    "Bilinear.Paper.section15", "Bilinear.Paper.sum", "Bilinear.Paper.section120",
 ]
 REQUIRED = {
     *BILINEAR_RESULTS,
