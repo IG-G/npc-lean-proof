@@ -19,7 +19,7 @@ structure Marks (a : Net) (L : List a.V) where
     vertex (triangles (graph (formula a).f) r) (e.toFun (.inr (i,b,c))) =
       Sum.inl (if b then palette .mid else lit (.inl (L.get i)) false)
 
-private theorem complement {A B : Type} (a : Lift.Cover A) (b : Lift.Cover B)
+theorem complementIso {A B : Type} (a : Lift.Cover A) (b : Lift.Cover B)
     (f : A → B) (hf : Function.Injective f) :
     ∃ (u : Nat) (e : Iso (Fin u ⊕ A) B),
       u + a.xs.length = b.xs.length ∧ ∀ x, e.toFun (.inr x) = f x := by
@@ -55,11 +55,11 @@ theorem markCount_eq (a : Net) (L : List a.V) :
       15 * (formula a).clauses.xs.length + 2 * L.length := by
   rw [markCount, edge_count]
 
-private def markEdge (a : Net) (L : List a.V) (x : Fin L.length × Bool) :
+def markEdge (a : Net) (L : List a.V) (x : Fin L.length × Bool) :
     Edge (formula a).V (formula a).Q :=
   if x.2 then .inl .mid else .inr (.inl (.inl (L.get x.1),.left))
 
-private theorem markEdge_spec (a : Net) (L : List a.V)
+theorem markEdge_spec (a : Net) (L : List a.V)
     (i : Fin L.length) (b : Bool) :
     graph (formula a).f (markEdge a L (i,b)) false =
       (if b then palette .mid else lit (.inl (L.get i)) false) := by
@@ -93,7 +93,7 @@ theorem marks_exists (a : Net) (L : List a.V) :
     rfl
   let marked := cross idx (cross GraphSlots.bits GraphSlots.bits)
   let all := occCover (cross (Lift.Cover.fin T) positions)
-  obtain ⟨u,e,n,spec⟩ := complement marked all select inj
+  obtain ⟨u,e,n,spec⟩ := complementIso marked all select inj
   refine ⟨⟨T,pos,r,onto,u,e,?_,?_⟩,count⟩
   · simp only [marked,idx,all,occCover,cross_length,GraphSlots.bits,positions,
       Lift.Cover.fin,List.length_ofFn,List.length_cons,List.length_nil] at n

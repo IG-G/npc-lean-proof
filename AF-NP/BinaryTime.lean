@@ -205,7 +205,7 @@ variable {X : Type} {e : X → D}
 
 -- A state bound is only needed on prefixes of the scan. The step
 -- program itself still works for every state.
-private theorem trace {A S : Type} (l : X → List A) (key : A → D) (state : S → D)
+theorem trace {A S : Type} (l : X → List A) (key : A → D) (state : S → D)
     (start : X → S) (next : X → S → A → S) {cap : X → D}
     (h : P e (fun x => D.list ((l x).map key)))
     (init : P e (fun x => state (start x))) (bound : P e cap)
@@ -249,7 +249,7 @@ private theorem num_append {a b : X → Nat} (ha : P e (fun x => D.num (a x)))
   unfold D.num at ha hb ⊢
   exact (ha.append hb).cast (fun _ => by rw [List.replicate_append_replicate])
 
-private theorem num_sub {a b : X → Nat} (ha : P e (fun x => D.num (a x)))
+theorem num_sub {a b : X → Nat} (ha : P e (fun x => D.num (a x)))
     (hb : P e (fun x => D.num (b x))) : P e (fun x => D.num (a x - b x)) := by
   have law (l : List D) (m : Nat) :
       l.foldl (fun n _ => n-1) m = m-l.length := by
@@ -281,11 +281,11 @@ private theorem min_num {a b : X → Nat} (ha : P e (fun x => D.num (a x)))
   · simp [lt,Nat.min_eq_left (Nat.le_of_lt lt)]
   · simp [lt,Nat.min_eq_right (by omega : b x ≤ a x)]
 
-private def halfCode (n : Nat) := D.pair (D.num (n/2)) (.bit (odd n))
+def halfCode (n : Nat) := D.pair (D.num (n/2)) (.bit (odd n))
 
 private theorem bit_le (b : Bool) : (D.bit b).size ≤ 3 := by cases b <;> decide
 
-private theorem half {a : X → Nat} (ha : P e (fun x => D.num (a x))) :
+theorem half {a : X → Nat} (ha : P e (fun x => D.num (a x))) :
     P e (fun x => halfCode (a x)) := by
   have law (l : List D) (m : Nat) :
       l.foldl (fun n _ => n+1) m = m+l.length := by

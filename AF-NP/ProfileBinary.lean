@@ -43,7 +43,7 @@ def Bound (t : State) (d k : Nat) : Prop :=
 
 private def single : Lift.Cover Unit := ⟨[()],by simp,by intro i; simp⟩
 
-private def start : State :=
+def start : State :=
   ⟨⟨⟨Unit, Unit, single, single, Key.unit, Key.unit, ⟨fun _ => .pin () false⟩⟩, (), []⟩, ()⟩
 
 private theorem base : Good start (fun _ => 0) := by
@@ -60,7 +60,7 @@ private theorem base : Good start (fun _ => 0) := by
     | succ j => exact empty fun u => Nat.succ_ne_zero _ (fixed _ _ u).2
   · exact empty fun u => Bool.noConfusion (fixed _ _ u).1
 
-private def move {A : Type} : Gate A → Gate (A ⊕ Pos)
+def move {A : Type} : Gate A → Gate (A ⊕ Pos)
   | .pin x b => .pin (.inl x) b
   | .nand x y z => .nand (.inl x) (.inl y) (.inl z)
 
@@ -70,15 +70,15 @@ private theorem move_iff {A : Type} (g : Gate A) (v : A ⊕ Pos → Bool) :
 
 variable (t : State) (dbl : Bool)
 
-private abbrev W := t.s.net.V ⊕ Pos
+abbrev W := t.s.net.V ⊕ Pos
 
-private def root : W t := if dbl then .inl t.s.root else .inr .left
-private def choice : W t := if dbl then .inr .left else .inl t.s.root
+def root : W t := if dbl then .inl t.s.root else .inr .left
+def choice : W t := if dbl then .inr .left else .inl t.s.root
 
 /-- A choice implies the root. When doubling, it also requires score
 zero. When adding, the choice is the previous root, so disabling it
 gives the single new assignment. -/
-private def step : State where
+def step : State where
   s := {
     net := {
       V := W t
@@ -241,7 +241,7 @@ private theorem step_good : Good (step t dbl) (digit dbl p) := by
   · intro b j x
     exact h.detect _ _ (pull t dbl (c := pick t dbl x) ⟨x,rfl⟩)
 
-private def raise : State := ⟨{ t.s with marks := t.s.root :: t.s.marks }, t.s.root⟩
+def raise : State := ⟨{ t.s with marks := t.s.root :: t.s.marks }, t.s.root⟩
 
 private def up (q : Nat → Nat) : Nat → Nat
   | 0 => 0
@@ -295,7 +295,7 @@ private theorem raise_good : Good (raise t) (up p) := by
       simp [hr]
       omega
 
-private def writeNat (n : Nat) : State :=
+def writeNat (n : Nat) : State :=
   if _ : n = 0 then t else
     let u := step (writeNat (n/2)) true
     if n%2 = 0 then u else step u false

@@ -30,23 +30,24 @@ private theorem joinPhases {A : Type} (l : Lift.Cover A)
     · exact link.link
     · exact link.keep (done j hj)
 
-private theorem fullBanks (l : Lift.Cover P) (a : Plan P) (full : Full a.σ.f)
+theorem fullBanksOfJoined (l : Lift.Cover P) (a : Plan P) (full : Full a.σ.f)
     {path : Bank P × Bool → Bank P × Bool}
     (bij : Bijective path)
     (first : ∀ i, path (one i,false) = (two (a.σ.f i),true))
     (other : ∀ i, path (one i,true) = (two (a.σ.f (a.σ.f i)),false))
-    (last : ∀ i, path (two i,false) = (three (a.τ.f i),true)) :
-    ∃ short, Full (run path id short) := by
+    (last : ∀ i, path (two i,false) = (three (a.τ.f i),true))
+    (short : Bank P → Bool)
+    (joins : ∀ i, Reach (run path id short) (i,false) (i,true)) :
+    Full (run path id short) := by
   let m := bankCover l
-  obtain ⟨short,joins⟩ := joinPhases m bij m.xs
   let f := run path id short
   have rev {i j} (r : Reach f i j) := r.symm _ (twoCover m.xs m.all)
     (runBij bij Bijective.id short).1
   have same (i : Bank P) (b c : Bool) : Reach f (i,b) (i,c) := by
     cases b <;> cases c
     · exact .refl
-    · exact joins i (m.all i)
-    · exact rev (joins i (m.all i))
+    · exact joins i
+    · exact rev (joins i)
     · exact .refl
   have arc {i j b c} (eq : path (i,b) = (j,c)) : Reach f (i,false) (j,false) := by
     have e : f (i,short i ^^ b) = (j,c) := by simpa [f,run] using eq
@@ -67,7 +68,6 @@ private theorem fullBanks (l : Lift.Cover P) (a : Plan P) (full : Full a.σ.f)
     · have h := arc (last (a.τ.g i))
       rw [a.τ.right] at h
       exact ⟨_,rev h⟩
-  refine ⟨short,?_⟩
   rintro ⟨i,b⟩ ⟨j,c⟩
   obtain ⟨p,hp⟩ := near i
   obtain ⟨q,hq⟩ := near j
@@ -89,11 +89,9 @@ theorem euler {c : Core C P L} (ok : Good c) (l : Lift.Cover P)
   obtain ⟨path,walk⟩ := path_exists (GraphSlots.cross (bankCover l) GraphSlots.bits)
     good.alt_inj good.alt
   have bij : Bijective path.f := ⟨path.inj,fun i => ⟨_,path.right i⟩⟩
-  refine ⟨path,?_⟩
-  suffices ∃ short, Full (run path.f id short) by
-    obtain ⟨short,h⟩ := this
-    exact ⟨short,walk,h⟩
-  apply fullBanks l a full bij
+  obtain ⟨short,joins⟩ := joinPhases (bankCover l) bij (bankCover l).xs
+  refine ⟨path,short,walk,fullBanksOfJoined l a full bij ?_ ?_ ?_ short
+    (fun i => joins i ((bankCover l).all i))⟩
   · intro i
     apply (walk (one i,false)).stop_eq
     simp [Core.headAlt,Core.alt,relay,one,entry,enlarge]

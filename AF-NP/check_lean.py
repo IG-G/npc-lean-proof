@@ -25,7 +25,27 @@ REPORT = re.compile(
     r"^'([^']+)' (?:does not depend on any axioms|depends on axioms:\s*\[([^\]]*)\])",
     re.MULTILINE,
 )
+PROFILE_RESULTS = [
+    "Count.Profile.Digits.denseWord_bounds", "Count.Profile.Digits.denseWord_inj",
+    "Count.Profile.Emit.construct_bound", "Count.Profile.marked_transducer",
+    "Count.Profile.dense_transducer", "Count.Profile.Emit.mono",
+    "Count.Profile.Emit.weighted_pair", "Count.Profile.signedBits_inj",
+    "Count.Profile.plain_coefficient", "Count.Profile.plain_evaluations",
+    "Count.Profile.malformed", "Count.Profile.meanTest_zero_denominator",
+    "Count.Profile.meanTest_empty", "Count.Profile.genusTest_solution",
+    "Count.Profile.mass_member", "Count.Profile.moment_member",
+    "Count.Profile.coefficient_complete", "Count.Profile.value_complete",
+    "Count.Profile.signed_complete", "Count.Profile.positive_integer_complete",
+    "Count.Profile.negative_integer_complete", "Count.Profile.sign_reduction",
+    "Count.Profile.sign_eq_complete", "Count.Profile.sign_gt_complete",
+    "Count.Profile.mean_reduction", "Count.Profile.mean_eq_complete",
+    "Count.Profile.mean_gt_complete", "Count.Profile.genus_upper_reduction",
+    "Count.Profile.genus_lower_reduction", "Count.Profile.genusTest_eq_complete",
+    "Count.Profile.genusTest_ge_complete", "Count.Profile.genusTest_le_complete",
+    "Count.Profile.classifications",
+]
 REQUIRED = {
+    *PROFILE_RESULTS,
     "GraphSAT.sat_iff_colourable", "GraphSlots.selectWiring",
     "Lift.reverse", "Lift.numberedBijection", "Reduction.graph_iff",
     "Reduction.print_eq", "Reduction.fromFormula_correct",
@@ -231,6 +251,7 @@ def check_kernels(build: Path, env: dict[str, str]) -> None:
         "Count.Profile.sharp_values", "Count.Profile.signed_values",
         "Count.Profile.selector_weighted_plus_one", "Count.Profile.signed_networks",
         "Count.Profile.mean_networks", "Count.Profile.extrema_network",
+        *PROFILE_RESULTS,
     ]
     export = build / "claims.ndjson"
     config = build / "nanoda.json"
@@ -254,7 +275,7 @@ def check_kernels(build: Path, env: dict[str, str]) -> None:
     env = dict(env, LEAN_ABORT_ON_PANIC="1")
     print("Exporting " + ", ".join(claims), flush=True)
     with export.open("wb") as stream:
-        subprocess.run([exe("leanexport"), "ProfileComplete", "--", *claims],
+        subprocess.run([exe("leanexport"), "ProfileClassification", "--", *claims],
                        cwd=build, env=env, stdout=stream, check=True)
     for command in commands:
         print(f"Checking export with {command[0].name}", flush=True)

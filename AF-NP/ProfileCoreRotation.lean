@@ -41,7 +41,7 @@ def flip (d : Directed E) : Directed E := (d.1,!d.2)
 @[simp] theorem flip_flip (d : Directed E) : flip (flip d) = d := by
   simp [flip]
 
-private def proceed (r : Directed E → Directed E) : Occ E → Occ E
+def proceed (r : Directed E → Directed E) : Occ E → Occ E
   | (d,false) => (flip d,true)
   | (d,true) => (r (flip d),false)
 
@@ -55,13 +55,12 @@ private theorem paired {r : Directed E → Directed E} {d e : Directed E} (h : R
   | refl => exact .refl
   | step _ ih => simpa only [proceed,flip_flip] using ih.step.step
 
-theorem alternating_exists (g : E → Bool → V) (edges : Lift.Cover E) :
-    ∃ ρ : Rotation g, Alternates ρ.next := by
-  let l := cross edges GraphSlots.bits
-  obtain ⟨r, hr, same, cycle⟩ :=
-    groupCycles (fun d : Directed E => g d.1 d.2) l.xs l.all Bijective.id (fun _ => rfl)
+theorem alternating_of_grouped (g : E → Bool → V) (r : Directed E → Directed E)
+    (hr : Bijective r) (same : ∀ i, g (r i).1 (r i).2 = g i.1 i.2)
+    (cycle : ∀ i j, g i.1 i.2 = g j.1 j.2 → Reach r i j) :
+    ∃ ρ : Rotation g, Alternates ρ.next ∧ ρ.next = proceed r := by
   obtain ⟨s, left, right⟩ := hr.inverse
-  refine ⟨⟨proceed r,retreat s,?_,?_,?_,?_⟩,?_⟩
+  refine ⟨⟨proceed r,retreat s,?_,?_,?_,?_⟩,?_,rfl⟩
   · rintro ⟨d,j⟩
     cases j <;> simp [proceed,retreat,left]
   · rintro ⟨d,j⟩
@@ -81,6 +80,14 @@ theorem alternating_exists (g : E → Bool → V) (edges : Lift.Cover E) :
       simpa only [proceed,flip_flip] using h'
   · rintro ⟨d,j⟩
     cases j <;> rfl
+
+theorem alternating_exists (g : E → Bool → V) (edges : Lift.Cover E) :
+    ∃ ρ : Rotation g, Alternates ρ.next := by
+  let l := cross edges GraphSlots.bits
+  obtain ⟨r, hr, same, cycle⟩ :=
+    groupCycles (fun d : Directed E => g d.1 d.2) l.xs l.all Bijective.id (fun _ => rfl)
+  obtain ⟨ρ,ha,_⟩ := alternating_of_grouped g r hr same cycle
+  exact ⟨ρ,ha⟩
 
 #print axioms alternating_exists
 end Count.Profile.Core

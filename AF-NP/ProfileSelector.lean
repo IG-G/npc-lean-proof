@@ -22,9 +22,9 @@ noncomputable def block : Block Port := Classical.choose block_exists
 
 theorem ok : Good block test := Classical.choose_spec block_exists
 
-private def single : Lift.Cover Unit := ⟨[()],by simp,by intro i; simp⟩
+def single : Lift.Cover Unit := ⟨[()],by simp,by intro i; simp⟩
 
-private def gated {W V : Type} (i : W) (f : V → W) (side : Bool)
+def gated {W V : Type} (i : W) (f : V → W) (side : Bool)
     (g : Gate V) : Port → W ⊕ Bool
   | .control => .inl i
   | desired => .inr side
@@ -46,7 +46,7 @@ private theorem gated_iff {W V : Type} (i : W) (f : V → W) (side : Bool)
   | nand => rfl
   | pin _ b => cases b <;> rfl
 
-private def rows {W : Type} (a : Net) (i : W) (f : a.V → W) (side : Bool) :
+def rows {W : Type} (a : Net) (i : W) (f : a.V → W) (side : Bool) :
     a.V ⊕ a.G → Port → W ⊕ Bool
   | .inl v => gated i f (!side) (.pin v false)
   | .inr g => gated i f side (a.network.gate g)

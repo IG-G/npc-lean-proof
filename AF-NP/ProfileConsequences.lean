@@ -6,7 +6,7 @@ is separate from a polynomial-time machine producing its encoding. -/
 namespace Count.Profile
 open TreeTime Evaluation
 
-private theorem score_zero (a : Net) :
+theorem score_zero (a : Net) :
     ∀ j, counts a [] j = ([card (Labellings a),0][j]?).getD 0 := by
   intro j
   unfold counts
