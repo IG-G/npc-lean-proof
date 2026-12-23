@@ -4,6 +4,8 @@
 Run from any directory with Python 3.10+ and elan on PATH. The compiler
 always reads local imports from a fresh directory, even on a repeat run.
 Use --replay to recheck the complete environment with leanchecker.
+Use --six-kernel for the much longer split proof of the six-profile certificate.
+Use --six-compiler to additionally check the separate compiler-backed proof.
 Use --kernels to check the main theorem statements and their dependencies
 in the six checkers bundled with the Lean 4.36.0 release.
 """
@@ -56,7 +58,25 @@ BILINEAR_RESULTS = [
     "Bilinear.Paper.cycles_eq", "Bilinear.Paper.thirds_eq", "Bilinear.Paper.size",
     "Bilinear.Paper.section15", "Bilinear.Paper.sum", "Bilinear.Paper.section120",
 ]
+SIX_RESULTS = [
+    "GapLinearity.Line.Valid.combine", "GapLinearity.Line.Valid.interval",
+    "GapLinearity.Line.Valid.bounds", "GapLinearity.Line.Valid.indices",
+    "Six.Endpoints.signed_data", "Six.Endpoints.valid", "Six.Endpoints.indices",
+    "Six.Endpoints.request_gaps", "Six.Endpoints.request_count", "Six.Endpoints.kernel",
+    "Six.Endpoints.extension_fits", "Six.Endpoints.extension_inj",
+    "Six.Endpoints.extension_surjective",
+    "Six.Check.lookup_mem", "Six.Check.packed", "Six.Check.unpack", "Six.exhaustive",
+    "Six.Check.Split.certified", "Six.Directory.certify", "Six.rows_checked",
+    "Six.Separation.excluded", "Six.surviving", "Six.gaps_sum", "Six.all_coords",
+    "Six.fits_coord", "Six.coord_inj", "Six.corner_min", "Six.support_six",
+    "Six.cycle_iff", "Six.target_cycles", "Six.assembly", "Six.tickets_inject",
+    "Six.lower", "Six.exhaustiveFits", "Six.labelled", "Six.level_size",
+    "Six.construction", "Six.universal", "Six.addition", "Six.Paper.section1",
+    "Six.Paper.rectangle", "Six.certificate_iff", "Six.covered", "Six.realization",
+    "Six.classification",
+]
 REQUIRED = {
+    *SIX_RESULTS,
     *BILINEAR_RESULTS,
     *PROFILE_RESULTS,
     "GraphSAT.sat_iff_colourable", "GraphSlots.selectWiring",
@@ -296,7 +316,36 @@ def check_kernels(build: Path, env: dict[str, str]) -> None:
     print("All six checkers accepted the export.", flush=True)
 
 
-def run(build: Path, *, recheck: bool = False, kernels: bool = False) -> None:
+def native_six(build: Path, env: dict[str, str]) -> None:
+    """Optional compiler-backed proof, separate from the standard axiom check."""
+    print("Checking the six-profile certificate with native_decide", flush=True)
+    extra = None
+    for name, expected in (("SixNative", {"Six.Native.passed"}),
+                           ("SixClosed", {"Six.Native.realization", "Six.Native.classification",
+                                          "Six.Native.universal"})):
+        result = subprocess.run(
+            LEAN + ["-DwarningAsError=true", "-o", str(build / f"{name}.olean"),
+                    f"{name}.lean"], cwd=HERE / "six", env=env, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
+        print(result.stdout, end="", flush=True)
+        result.check_returncode()
+        reports = REPORT.findall(result.stdout)
+        if {theorem for theorem, _ in reports} != expected:
+            sys.exit(f"Unexpected native reports in {name}")
+        for theorem, axioms in reports:
+            used = {ax.strip() for ax in axioms.split(",") if ax.strip()} - STANDARD
+            if extra is None:
+                if len(used) != 1 or not re.fullmatch(
+                        r"(?:Six\.Native\.)?passed\._native\.native_decide\.ax_1_1", next(iter(used))):
+                    sys.exit(f"Unexpected native axiom for {theorem}: {used}")
+                extra = used
+            if used != extra:
+                sys.exit(f"Unexpected dependencies in {theorem}: {used}")
+    print("Six-profile proof passed with one compiler evaluation axiom.", flush=True)
+
+
+def run(build: Path, *, recheck: bool = False, kernels: bool = False,
+        six_compiler: bool = False, six_kernel: bool = False) -> None:
     sources = {p.stem: p.read_text(encoding="utf-8") for p in HERE.glob("*.lean")}
     graph = {name: re.findall(r"^import (\w+)$", text, re.MULTILINE)
              for name, text in sources.items()}
@@ -332,6 +381,13 @@ def run(build: Path, *, recheck: bool = False, kernels: bool = False) -> None:
         replay(build, env, sorted(sources))
     if kernels:
         check_kernels(build, env)
+    if six_kernel:
+        import check_six_kernel
+        prefix = subprocess.check_output(LEAN + ["--print-prefix"], encoding="utf-8").strip()
+        exe = Path(prefix) / "bin" / ("lean.exe" if os.name == "nt" else "lean")
+        check_six_kernel.run(build, str(exe), 3, 128, "all")
+    if six_compiler:
+        native_six(build, env)
 
 
 if __name__ == "__main__":
@@ -340,6 +396,10 @@ if __name__ == "__main__":
                         help="recheck all declarations in a fresh Lean kernel")
     parser.add_argument("--kernels", action="store_true",
                         help="check the exported conclusions in all six bundled checkers")
+    parser.add_argument("--six-compiler", action="store_true",
+                        help="also close the six-profile theorem with a compiler evaluation axiom")
+    parser.add_argument("--six-kernel", action="store_true",
+                        help="also close the six-profile theorem with split kernel proofs")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="backslashreplace")
@@ -347,4 +407,5 @@ if __name__ == "__main__":
     base = HERE / ".lean-build"
     base.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=base) as tmp:
-        run(Path(tmp), recheck=args.replay, kernels=args.kernels)
+        run(Path(tmp), recheck=args.replay, kernels=args.kernels,
+            six_compiler=args.six_compiler, six_kernel=args.six_kernel)
