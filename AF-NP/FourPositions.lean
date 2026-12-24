@@ -136,6 +136,63 @@ theorem colourable (p q : Point → Point)
   rw [identify p hp, identify q hq] at e
   exact (e.mp h).2
 
+/-! ### The size of the graph and its chromatic number
+
+Section 171 states that the relation has fourteen edges, contains a
+triangle and has chromatic number three. The first is a count, the
+second and the third are the two halves of the chromatic number: the
+colouring above is proper, and a triangle leaves no room for two
+colours. Nothing here needs a finiteness library. -/
+
+def all : List Label :=
+  [unit, half, bd, ac, abcd, adbc, ab, cd, bc, ad]
+
+theorem mem_all (l : Label) : l ∈ all := by cases l <;> decide
+
+theorem length_all : all.length = 10 := by decide
+
+/-- A strict order on the labels, used only to orient a pair. -/
+def rank : Label → Nat
+  | unit => 0 | half => 1 | bd => 2 | ac => 3 | abcd => 4
+  | adbc => 5 | ab   => 6 | cd   => 7 | bc => 8 | ad   => 9
+
+def joined (l k : Label) : Bool := test (read (table l)) (read (table k))
+
+/-- Each unordered edge once: the pairs of distinct labels that the
+relation joins, oriented by `rank`. -/
+def edges : List (Label × Label) :=
+  (all.flatMap fun l => all.map fun k => (l, k)).filter
+    fun p => joined p.1 p.2 && decide (rank p.1 < rank p.2)
+
+set_option maxHeartbeats 4000000 in
+theorem edge_count : edges.length = 14 := by decide
+
+theorem joined_irrefl (l : Label) : joined l l = false := by cases l <;> decide
+
+theorem joined_symm (l k : Label) : joined l k = joined k l := by
+  cases l <;> cases k <;> decide
+
+/-- The three colours suffice: `colour` is a proper colouring. -/
+theorem colour_proper (l k : Label) (h : joined l k = true) :
+    colour l ≠ colour k := (relation l k).mp h |>.2
+
+/-- Three colours are needed: the representatives form a triangle, so no
+map that is constant on any two of them is a proper colouring. This is
+stated for an arbitrary target, so it needs no count of colours. -/
+theorem three_needed {α : Type} (f : Label → α)
+    (proper : ∀ l k, joined l k = true → f l ≠ f k) :
+    f unit ≠ f bd ∧ f bd ≠ f abcd ∧ f abcd ≠ f unit :=
+  ⟨proper unit bd (by decide), proper bd abcd (by decide),
+   proper abcd unit (by decide)⟩
+
+#print axioms mem_all
+#print axioms length_all
+#print axioms edge_count
+#print axioms joined_irrefl
+#print axioms joined_symm
+#print axioms colour_proper
+#print axioms three_needed
+
 #print axioms labels
 #print axioms relation
 #print axioms triangle

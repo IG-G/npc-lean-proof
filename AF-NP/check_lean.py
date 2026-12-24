@@ -193,6 +193,21 @@ REQUIRED = {
     "Count.Profile.Evaluation.Two.negative_recover",
     "Count.Profile.Evaluation.Two.nonempty_mean", "Count.Profile.Evaluation.Two.extrema",
     "Count.Profile.Selector.splitIso", "Count.Profile.Selector.dimensions",
+    "Lift.physical_ne", "Lift.fixed_not_reverse", "Lift.no_fixed_before_reverse",
+    "Lift.fixed_run_end", "Lift.reverse_run_start", "Lift.cube_on_fixed",
+    "Lift.cube_on_fixed_target", "Lift.vmpc_iff", "Lift.vmpcIso",
+    "Lift.image_iff", "Lift.image_member", "Lift.succMod_val",
+    "Lift.physical_succMod",
+    "FourPositions.mem_all", "FourPositions.length_all",
+    "FourPositions.edge_count", "FourPositions.joined_irrefl",
+    "FourPositions.joined_symm", "FourPositions.colour_proper",
+    "FourPositions.three_needed",
+    "Forcing.parts", "Forcing.onto", "Forcing.cube",
+    "Lift.Chart.succ_eq", "Lift.Chart.deviates_iff", "Lift.Chart.isBlack_iff",
+    "Lift.Chart.isBlack_block", "Lift.Chart.black_count",
+    "Lift.Chart.degree_ge",
+    "Reduction.scaled_L", "Reduction.scaled_bound", "Reduction.scaled_correct",
+    "Reduction.scaled_deviation", "Reduction.scaled_small",
 }
 
 
@@ -285,6 +300,19 @@ def check_kernels(build: Path, env: dict[str, str]) -> None:
         "Count.Profile.selector_weighted_plus_one", "Count.Profile.signed_networks",
         "Count.Profile.mean_networks", "Count.Profile.extrema_network",
         *PROFILE_RESULTS,
+        # Statements outside the dependency closure of the two main
+        # conclusions. Without these the external checkers never see
+        # them, however often the modules are compiled.
+        "Lift.vmpc_iff", "Lift.vmpcIso", "Lift.image_iff", "Lift.image_member",
+        "Lift.fixed_run_end", "Lift.reverse_run_start",
+        "Lift.cube_on_fixed", "Lift.cube_on_fixed_target",
+        "FourPositions.edge_count", "FourPositions.colour_proper",
+        "FourPositions.three_needed",
+        "Forcing.parts", "Forcing.onto", "Forcing.cube",
+        "Lift.Chart.deviates_iff", "Lift.Chart.black_count",
+        "Lift.Chart.degree_ge",
+        "Reduction.scaled_correct", "Reduction.scaled_deviation",
+        "Reduction.scaled_small",
     ]
     export = build / "claims.ndjson"
     config = build / "nanoda.json"
@@ -308,7 +336,7 @@ def check_kernels(build: Path, env: dict[str, str]) -> None:
     env = dict(env, LEAN_ABORT_ON_PANIC="1")
     print("Exporting " + ", ".join(claims), flush=True)
     with export.open("wb") as stream:
-        subprocess.run([exe("leanexport"), "ProfileClassification", "--", *claims],
+        subprocess.run([exe("leanexport"), "Exports", "--", *claims],
                        cwd=build, env=env, stdout=stream, check=True)
     for command in commands:
         print(f"Checking export with {command[0].name}", flush=True)
