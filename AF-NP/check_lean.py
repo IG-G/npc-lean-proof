@@ -208,6 +208,22 @@ REQUIRED = {
     "Lift.Chart.degree_ge",
     "Reduction.scaled_L", "Reduction.scaled_bound", "Reduction.scaled_correct",
     "Reduction.scaled_deviation", "Reduction.scaled_small",
+    "TreeTime.P.add", "TreeTime.P.mul", "TreeTime.P.pow", "TreeTime.P.sub",
+    "TreeTime.P.le",
+    "TreeTime.Wide.target_eq", "TreeTime.print_wide", "TreeTime.print_scaled",
+    "TreeTime.ChartInput.wide_target",
+    "Reduction.deviation_range", "Reduction.deviation_ofFn",
+    "Reduction.count_numbered", "Reduction.succ_compare",
+    "Reduction.deviation_table", "Lift.Numbering.point_next",
+    "Lift.Numbering.deviates_iff", "Reduction.output_deviation",
+    "Reduction.target_deviation", "Reduction.not_member_nil",
+    "TreeTime.P.deviation_time", "TreeTime.P.within_time",
+    "TreeTime.NP.restrict", "TreeTime.FalseCNF.unsat",
+    "TreeTime.restricted_np", "TreeTime.widen_target_spec",
+    "TreeTime.graph_reduction_scaled", "TreeTime.restricted_hard",
+    "TreeTime.restricted_complete", "TreeTime.restricted_word_complete",
+    "TreeTime.TapeBridge.restricted_tape_complete",
+    "TreeTime.TapeBridge.restricted_np_complete",
 }
 
 
@@ -313,6 +329,29 @@ def check_kernels(build: Path, env: dict[str, str]) -> None:
         "Lift.Chart.degree_ge",
         "Reduction.scaled_correct", "Reduction.scaled_deviation",
         "Reduction.scaled_small",
+        # Section 8 of the decision paper in full: the printer at a
+        # computed width, the deviation of a printed table and the
+        # completeness of the restricted language.
+        "TreeTime.print_wide", "TreeTime.print_scaled",
+        "TreeTime.Wide.target_eq",
+        "Reduction.deviation_table", "Reduction.succ_compare",
+        "Reduction.count_numbered", "Lift.Numbering.deviates_iff",
+        "Reduction.output_deviation", "Reduction.target_deviation",
+        "TreeTime.P.deviation_time", "TreeTime.P.within_time",
+        "TreeTime.NP.restrict", "TreeTime.restricted_np",
+        "TreeTime.widen_target_spec", "TreeTime.graph_reduction_scaled",
+        "TreeTime.restricted_hard", "TreeTime.restricted_complete",
+        "TreeTime.restricted_word_complete",
+        "TreeTime.TapeBridge.restricted_tape_complete",
+        "TreeTime.TapeBridge.restricted_np_complete",
+        # Named in the paper's per-statement lists but outside the
+        # closure of the two main conclusions.
+        "Reduction.fromGraph_correct", "Reduction.fromFormula_correct",
+        "Reduction.print_eq", "GraphSlots.selectWiring",
+        "FourPositions.joined_irrefl", "FourPositions.joined_symm",
+        "GraphSlots.Solves.fixedFirst", "GraphSlots.Solves.fixedMiddle",
+        "GraphSlots.Solves.fixedLast",
+        "Completion.factor_spare", "Completion.joinTracks", "Boundary.noJoin",
     ]
     export = build / "claims.ndjson"
     config = build / "nanoda.json"

@@ -2,6 +2,9 @@ import ProfileClassification
 import VmpcRuns
 import Forcing
 import DeviationScale
+import ScaledComplete
+import Compiler
+import SelectTracks
 
 /-!
 The export root.
@@ -16,6 +19,11 @@ compiled and axiom-checked but never submitted to the external checkers.
 `ProfileClassification` carries the decision and counting proofs,
 `VmpcRuns` the correspondence with the VMPC function and the run
 structure of the deviation, `Forcing` the forcing observation in its
-general form, and `DeviationScale` the rescaling and the deviation
-count.
+general form, `DeviationScale` the rescaling and the deviation count,
+`ScaledComplete` the completeness of the language restricted by a
+sublinear bound on the deviation, with the printer at a computed width
+and the program that measures the deviation of a table, and `Compiler`
+and `SelectTracks` the two statements the decision paper names for the
+3-SAT compiler and for the choice of a wiring, neither of which the main
+theorem depends on.
 -/
