@@ -1,8 +1,6 @@
 import ProfileClassification
 import VmpcRuns
 import Forcing
-import DeviationScale
-import ScaledComplete
 
 /-!
 The export root.
@@ -15,10 +13,6 @@ main proof depends on them, and before this module existed they were
 compiled and axiom-checked but never submitted to the external checkers.
 
 `ProfileClassification` carries the decision and counting proofs,
-`VmpcRuns` the correspondence with the VMPC function and the run
-structure of the deviation, `Forcing` the forcing observation in its
-general form, `DeviationScale` the rescaling and the deviation count,
-`ScaledComplete` the completeness of the language restricted by a
-sublinear bound on the deviation, with the printer at a computed width
-and the program that measures the deviation of a table.
+`VmpcRuns` the correspondence with the VMPC function, and `Forcing` the
+forcing observation in its general form.
 -/

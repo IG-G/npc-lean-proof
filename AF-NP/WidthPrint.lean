@@ -1,6 +1,5 @@
 import ChartInput
 import CoverTime
-import ArithTime
 
 /-!
 One uniform tree program prints the table of a chart of any width.
@@ -12,10 +11,8 @@ that the program itself computes. The lemmas below use the chart only
 through `C`, `backE`, `h` and `L`, and `white` is the one place where
 the width is read; everything else is the printer of the construction.
 
-Two instances follow. `PrintTime` takes the width to be the number of
-sites, which is the width of the construction, and `print_scaled` takes
-it to be `(3 m) ^ s` for a fixed `s`, which is the rescaling of Section 8
-of the decision paper. There is one printer and one proof for both.
+`PrintTime` takes the width to be the number of sites, which is the
+width of the construction.
 
 Black points have tags 0,1,2. Green and white paths have tags 3,4,5 and
 6,7,8. Every point is stored as the site key, tag and zero-based offset.
@@ -350,28 +347,6 @@ theorem print_wide {X : Type} {e : X → D} (z : X → Wide)
     P e (fun x => D.table (Reduction.tableEntries (z x).target)) :=
   Wide.print z ((hz.fst.pair hm).pair hz.snd)
 
-namespace ChartInput
-
-/-- The rescaled width of Section 8: the bound on the part numbers raised
-from the number `m` of sites to `(3 m) ^ s`. -/
-def widen (z : ChartInput) (s : Nat) : Wide :=
-  ⟨z, (3 * z.l.xs.length) ^ s, Nat.pow_pos (by have := z.pos; omega)⟩
-
-end ChartInput
-
-/-- For each fixed `s`, one uniform program prints the rescaled table. -/
-theorem print_scaled {X : Type} {e : X → D} (s : Nat) (z : X → ChartInput)
-    (h : P e (fun x => (z x).code)) :
-    P e (fun x => D.table (Reduction.tableEntries ((z x).widen s).target)) := by
-  have b := P.keys (fun x => (z x).k) (fun x => (z x).l)
-    (fun x i => D.pair ((z x).k ((z x).H.f i))
-      (.pair ((z x).k ((z x).J.f i)) (.num ((z x).parts i)))) h.snd
-  unfold Key.pack at b
-  have len := b.length
-  simp only [List.length_map] at len
-  exact print_wide (fun x => (z x).widen s) h ((P.scale 3 len).pow s)
-
 #print axioms Wide.target_eq
 #print axioms print_wide
-#print axioms print_scaled
 end TreeTime
