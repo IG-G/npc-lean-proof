@@ -1,6 +1,6 @@
-# Kompilacja
+# Build
 
-Zainstaluj [elan](https://lean-lang.org/install/) i Lean 4.36.0, a następnie uruchom poniższe polecenia w PowerShellu z katalogu repozytorium:
+Install [elan](https://lean-lang.org/install/), then run these commands in PowerShell from the repository root to install Lean 4.36.0 and compile all modules:
 
 ```powershell
 elan toolchain install leanprover/lean4:v4.36.0
@@ -25,19 +25,18 @@ try {
             $name = $_
             @($pending[$name].deps | Where-Object { $pending.ContainsKey($_) }).Count -eq 0
         } | Sort-Object)
-        if ($ready.Count -eq 0) { throw 'Nie udało się ustalić kolejności importów.' }
+        if ($ready.Count -eq 0) { throw 'Could not determine the import order.' }
         foreach ($name in $ready) {
-            Write-Host "Kompilowanie $name ($($pending.Count) pozostało)"
+            Write-Host "Compiling $name ($($pending.Count) remaining)"
             & elan run leanprover/lean4:v4.36.0 lean -o (Join-Path $build "$name.olean") $pending[$name].file.Name
-            if ($LASTEXITCODE -ne 0) { throw "Błąd kompilacji: $name" }
+            if ($LASTEXITCODE -ne 0) { throw "Compilation failed: $name" }
             $pending.Remove($name)
         }
     }
 } finally {
     Set-Location $root
 }
-Write-Host 'Kompilacja zakończona.'
+Write-Host 'Compilation complete.'
 ```
 
-Pliki wynikowe zostaną zapisane w katalogu `.lean-build`.
-
+The compiled files are written to `.lean-build`.
