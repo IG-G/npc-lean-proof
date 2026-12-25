@@ -1,4 +1,5 @@
 import TreeMachine
+import Statement
 
 /-!
 Cost of programs on binary trees. The evaluator produces both an output
@@ -10,29 +11,7 @@ nesting depth is fixed by the finite program.
 -/
 namespace TreeTime
 
-/-- Polynomials with nonnegative integer coefficients, written as expressions. -/
-inductive Poly where
-  | X
-  | lit (n : Nat)
-  | add (p q : Poly)
-  | mul (p q : Poly)
-
 namespace Poly
-
-instance : Add Poly := ⟨Poly.add⟩
-instance : Mul Poly := ⟨Poly.mul⟩
-
-@[simp] def val : Poly → Nat → Nat
-  | .X, x => x
-  | .lit n, _ => n
-  | .add p q, x => p.val x + q.val x
-  | .mul p q, x => p.val x * q.val x
-
-@[simp] theorem val_add (p q : Poly) (x : Nat) :
-    (p + q).val x = p.val x + q.val x := rfl
-
-@[simp] theorem val_mul (p q : Poly) (x : Nat) :
-    (p * q).val x = p.val x * q.val x := rfl
 
 def subst (q : Poly) : Poly → Poly
   | .X => q

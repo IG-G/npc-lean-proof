@@ -3,27 +3,13 @@ import TapeTotal
 /-!
 A separate statement check for TapeTotal. Keep only the local machine
 semantics and the bit format. Use finite choice strings, a single final
-observation time and ordinary bijections with modular arithmetic.
+observation time and ordinary bijections with modular arithmetic. The
+definitions of this restatement are in Statement.lean.
 -/
 namespace TreeTime.DefinitionAudit
 open TapeBridge
 
 variable {S A : Type} {n : Nat}
-
-def Bij (f : Fin n → Fin n) : Prop :=
-  Function.Injective f ∧ Function.Surjective f
-
-def predMod (h : 0 < n) (i : Fin n) : Fin n :=
-  ⟨(i.val + n - 1) % n, Nat.mod_lt _ h⟩
-
-def rows (c : Fin n → Fin n) := List.ofFn (fun i => (c i).val)
-
-def Reachable (h : 0 < n) (c : Fin n → Fin n) : Prop :=
-  ∃ r : Fin n → Fin n, Bij r ∧ ∀ i, c i = r (r (predMod h (r i)))
-
-def Language (w : List Bool) : Prop :=
-  ∃ (n : Nat) (h : 0 < n) (c : Fin n → Fin n),
-    Bij c ∧ Binary.parse w = some (rows c) ∧ Reachable h c
 
 private theorem bij (p : Lift.Perm (Fin n)) : Bij p.f :=
   ⟨p.inj, fun y => ⟨p.g y,p.right y⟩⟩
@@ -89,10 +75,6 @@ theorem invalid (w : List Bool) (bad : Binary.parse w = none ∨ Binary.parse w 
 #guard Binary.parse [false,true,true] == none
 #guard Binary.parse [true,true,true,false,false,false,true,true,false] == some [2,0,1]
 
-/-- Only the first T choices can affect a run of T steps. -/
-def extend {T : Nat} (u : Fin T → Bool) (j : Nat) :=
-  if h : j < T then u ⟨j,h⟩ else false
-
 theorem finite_run (m : TapeMachine S A) (w : List Bool) (z : Nat → Bool) (T : Nat) :
     m.run w (extend (fun i : Fin T => z i.val)) T = m.run w z T := by
   suffices ∀ t ≤ T, m.run w (extend (fun i : Fin T => z i.val)) t = m.run w z t from
@@ -128,18 +110,6 @@ private theorem time_eq (c k n : Nat) : (bound c k).val n = c * (n+1)^k := by
   | zero => simp [bound]
   | succ k ih => simp [bound,ih,Nat.pow_succ,Nat.mul_assoc]
 
-/-- Look at one time T and use exactly T binary choices, with no existential
-time parameter. All such runs must be halted at observation. -/
-def FiniteNP (L : List Bool → Prop) : Prop :=
-  ∃ (S A : Type) (m : TapeMachine S A) (halt : S → Bool) (c k : Nat),
-    Function.Injective m.input ∧ (∀ b, m.input b ≠ m.blank) ∧
-    (∀ s, m.accept s = true → halt s = true) ∧
-    (∀ s a b, halt s = true → m.step s a b = ⟨s,a,.stay⟩) ∧
-    ∀ w : List Bool,
-      let T := c * (w.length+1)^k
-      (∀ u : Fin T → Bool, halt (m.run w (extend u) T).state = true) ∧
-      (L w ↔ ∃ u : Fin T → Bool, m.accept (m.run w (extend u) T).state = true)
-
 private theorem observe (m : TapeMachine S A) (halt : S → Bool)
     (yes : ∀ s, m.accept s = true → halt s = true)
     (stop : ∀ s a b, halt s = true → m.step s a b = ⟨s,a,.stay⟩)
@@ -174,17 +144,6 @@ theorem finite_iff (L : List Bool → Prop) : Decides L ↔ FiniteNP L := by
     exact ⟨S,A,m,halt,bound c k,inj,ne,yes,stop,fun w z =>
       ⟨_,Nat.le_of_eq (time_eq c k w.length).symm,atEnd w z⟩,
       fun w => (spec w).2.trans (observe m halt yes stop w _ (atEnd w)).symm⟩
-
-/-- Only one fixed choice sequence is used to read the deterministic result.
-The time depends on input length alone. -/
-def FiniteMap (f : List Bool → List Bool) : Prop :=
-  ∃ (S A : Type) (m : TapeMachine S A) (c k : Nat),
-    Function.Injective m.input ∧ (∀ b, m.input b ≠ m.blank) ∧
-    (∀ s a, m.step s a false = m.step s a true) ∧
-    (∀ s a b, m.accept s = true → m.step s a b = ⟨s,a,.stay⟩) ∧
-    ∀ w : List Bool,
-      let r := m.run w (fun _ => false) (c * (w.length+1)^k)
-      m.accept r.state = true ∧ r.head = 0 ∧ r.tape = (m.initial (f w)).tape
 
 theorem map_iff (f : List Bool → List Bool) : Writes f ↔ FiniteMap f := by
   constructor

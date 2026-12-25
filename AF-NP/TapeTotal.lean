@@ -3,22 +3,15 @@ import StackControlTotal
 import StackTapeTotal
 
 /-!
-The every-branch formulation. The recognizer has separate accepting and
-rejecting halts. Its input symbols are distinct and nonblank. No clock
-appears in the definition of a successful run. Instead we prove that
-every sequence of choices reaches a halting state within one polynomial.
+The every-branch formulation `Decides` of Statement.lean. The recognizer
+has separate accepting and rejecting halts. Its input symbols are distinct
+and nonblank. No clock appears in the definition of a successful run.
+Instead we prove that every sequence of choices reaches a halting state
+within one polynomial.
 -/
 namespace TreeTime.TapeBridge
 
-def Decides (L : Bits → Prop) : Prop :=
-  ∃ (S A : Type) (m : TapeMachine S A) (halt : S → Bool) (q : Poly),
-    Function.Injective m.input ∧ (∀ b, m.input b ≠ m.blank) ∧
-    (∀ s, m.accept s = true → halt s = true) ∧
-    (∀ s a b, halt s = true → m.step s a b = ⟨s,a,.stay⟩) ∧
-    (∀ w z, ∃ t ≤ q.val w.length, halt (m.run w z t).state = true) ∧
-    ∀ w, L w ↔ ∃ z t, m.accept (m.run w z t).state = true
-
-/-- Only the halting condition uses a polynomial in the preceding definition.
+/-- Only the halting condition uses a polynomial in the definition of `Decides`.
 Absorption lets us recover the external-clock convention. -/
 theorem Decides.recognized {L : Bits → Prop} (d : Decides L) : Recognized L := by
   obtain ⟨S,A,m,halt,q,_,_,_,stop,all,ok⟩ := d

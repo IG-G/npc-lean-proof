@@ -11,10 +11,6 @@ variable {I : Type} {n : Nat}
 
 deriving instance DecidableEq for Point
 
-/-- Subtract one modulo n. An input i already implies n is positive. -/
-def physical (i : Fin n) : Fin n :=
-  ⟨if i.val = 0 then n - 1 else i.val - 1, by split <;> omega⟩
-
 theorem physical_val (i : Fin n) : (physical i).val = (i.val + n - 1) % n := by
   by_cases h : i.val = 0
   · simp [physical, h, Nat.mod_eq_of_lt (show n - 1 < n by omega)]

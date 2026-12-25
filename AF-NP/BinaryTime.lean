@@ -13,15 +13,6 @@ with the row count. The empty table represents rejection.
 -/
 namespace TreeTime.Binary
 
-private def odd (n : Nat) := decide (n % 2 = 1)
-
-private def digits (n : Nat) : List Bool :=
-  if n = 0 then [] else digits (n / 2) ++ [true, odd n]
-termination_by n
-decreasing_by omega
-
-def encode (c : List Nat) : List Bool := c.flatMap (fun n => digits n ++ [false])
-
 private theorem digit_length (n k : Nat) (lt : n < 2 ^ k) : (digits n).length ≤ 2*k := by
   induction k generalizing n with
   | zero =>
@@ -51,24 +42,6 @@ theorem table_bound (c : List Nat) (small : ∀ i ∈ c, i < c.length) :
     (encode c).length ≤ c.length * (2 * c.length.log2 + 3) :=
   encode_bound c (c.length.log2 + 1)
     (fun i hi => Nat.lt_trans (small i hi) Nat.lt_log2_self)
-
-private structure State where
-  rows : List Nat
-  n : Nat
-  dirty : Bool
-  pending : Bool
-
-private def clear (r : List Nat) : State := ⟨r,0,false,false⟩
-
-private def step (clip : Nat → Nat) (s : State) (b : Bool) : State :=
-  if s.pending then ⟨s.rows,clip (s.n + s.n + b.toNat),true,false⟩
-  else if b then ⟨s.rows,s.n,true,true⟩
-  else clear (s.n :: s.rows)
-
-private def scan (w : List Bool) := w.foldl (step id) (clear [])
-
-def parse (w : List Bool) : Option (List Nat) :=
-  if (scan w).dirty then none else some (scan w).rows.reverse
 
 private theorem read_digits (n : Nat) (r : List Nat) :
     let s := (digits n).foldl (step id) (clear r)

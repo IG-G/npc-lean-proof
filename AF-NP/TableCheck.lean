@@ -89,12 +89,6 @@ theorem rows_correct (t : Target) :
         fun i => Fin.ext (ok i.val i.isLt).2.2.2.2.1⟩
     exact ⟨R,fun i => Fin.ext ((target_read t i).symm.trans (ok i.val i.isLt).2.2.2.2.2)⟩
 
-/-- The unrestricted language on raw inputs. Positive degree is explicit.
-The table is exactly the list of values of R² X R in physical order. -/
-def Member (c : List Nat) : Prop :=
-  ∃ n : Nat, 0 < n ∧ ∃ R : Perm (Fin n),
-    c = List.ofFn (fun i => (R.f (R.f (physical (R.f i)))).val)
-
 private def cyclePerm (n : Nat) : Perm (Fin n) where
   f := physical
   g i := ⟨if i.val + 1 < n then i.val + 1 else 0, by split <;> omega⟩

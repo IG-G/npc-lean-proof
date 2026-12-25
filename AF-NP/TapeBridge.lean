@@ -6,7 +6,6 @@ TapeCompleteness proves both and applies the implications below.
 TapeTotal also proves termination on every branch.
 -/
 namespace TreeTime.TapeBridge
-abbrev Bits := List Bool
 
 /-- Keep or drop each name in order. Only one choice per item is read. -/
 def select : List D → (Nat → Bool) → List D
@@ -178,21 +177,6 @@ theorem stream_form {L : Bits → Prop} (np : NP word L) :
 def Recognized (L : Bits → Prop) : Prop :=
   ∃ (S A : Type) (m : TapeMachine S A) (q : Poly), ∀ w,
     L w ↔ m.Accepts w (q.val w.length)
-
-/-- A deterministic one-tape transducer. The halting state is absorbing,
-the head returns to zero and the tape contains exactly the output word
-in the input alphabet, followed by blanks. -/
-def WritesWithin {S A : Type} (m : TapeMachine S A) (f : Bits → Bits)
-    (time : Bits → Nat) : Prop :=
-  Function.Injective m.input ∧ (∀ b, m.input b ≠ m.blank) ∧
-  (∀ s a, m.step s a false = m.step s a true) ∧
-  (∀ s a b, m.accept s = true → m.step s a b = ⟨s,a,.stay⟩) ∧
-  ∀ w, ∃ t ≤ time w, ∀ z,
-    let c := m.run w z t
-    m.accept c.state = true ∧ c.head = 0 ∧ c.tape = (m.initial (f w)).tape
-
-def Writes (f : Bits → Bits) : Prop :=
-  ∃ (S A : Type) (m : TapeMachine S A) (q : Poly), WritesWithin m f (fun w => q.val w.length)
 
 def Complete (K : Bits → Prop) : Prop :=
   Recognized K ∧ ∀ L, Recognized L → ∃ f, Writes f ∧ ∀ w, L w ↔ K (f w)

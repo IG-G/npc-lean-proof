@@ -7,8 +7,6 @@ including a NO output, parses to a permutation of positive degree. -/
 namespace TreeTime
 open Reduction
 
-def Problem (w : List Bool) := ∃ c, Binary.parse w = some c ∧ Member c
-
 theorem to_table : ManyOne word Problem D.table Member :=
   ⟨Binary.decode,Binary.decode_time,fun w => (Binary.language w).symm⟩
 

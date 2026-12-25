@@ -1,4 +1,5 @@
 import Boundary
+import Statement
 
 /-!
 The public chart and the forward implication of Sections 178, 186 and 187.
@@ -6,14 +7,6 @@ The index type may be arbitrary. All track positions start at zero. The
 chart depends only on public data. It contains no partition solution.
 -/
 namespace Lift
-
-structure Perm (α : Type) where
-  f : α → α
-  g : α → α
-  left : ∀ i, g (f i) = i
-  right : ∀ i, f (g i) = i
-
-attribute [simp] Perm.left Perm.right
 
 variable {I : Type}
 
