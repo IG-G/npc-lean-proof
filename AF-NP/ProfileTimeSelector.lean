@@ -13,7 +13,7 @@ private theorem gate_time (a b : X → Net) (side want : Bool) (j : Port)
     (h : P e (fun t => gateCode (v t).wkey (g t))) :
     P e (fun t => ((grid (a t) (b t)).v.sum Key.bits)
       (gated (.inl ()) (f t) want (g t) j)) := by
-  let tag {u : X → TreeTime.D} (hu : P e u) := ((hu.tagged side).tagged true).tagged false
+  let tag {u : X → TreeTime.D} (hu : P e u) := ((hu.tag side).tag true).tag false
   let nand := h.fst.eq (P.const e (.bit true))
   have eq (t : X) (z : (v t).V) : ((grid (a t) (b t)).v.sum Key.bits) (.inl (f t z)) =
       D.pair (.bit false) (.pair (.bit true) (.pair (.bit side) ((v t).wkey z))) :=
@@ -22,7 +22,7 @@ private theorem gate_time (a b : X → Net) (side want : Bool) (j : Port)
   | control => exact P.const e (.pair (.bit false) (.pair (.bit false) .nil))
   | desired => exact P.const e (.pair (.bit true) (.bit want))
   | x =>
-    have pin := ((h.snd.snd.eq (P.const e (.bit false))).tagged true)
+    have pin := ((h.snd.snd.eq (P.const e (.bit false))).tag true)
     refine (nand.cond (tag h.snd.fst) pin).cast ?_
     intro t
     cases g t with
@@ -61,13 +61,13 @@ private theorem side_time (a b : X → Net) (side : Bool) (j : Port)
       (((grid (a t) (b t)).v.sum Key.bits) (rows (v t) (.inl ()) (f t) side i j)))
   · apply P.map (fun t => (v t).wires.xs) (fun t => (v t).wkey.code) _ h.fst
     intro Y r u i _ hi
-    exact ((hi.tagged false).tagged side).pair (gate_time (a ∘ r) (b ∘ r) side (!side)
+    exact ((hi.tag false).tag side).pair (gate_time (a ∘ r) (b ∘ r) side (!side)
       j (v ∘ r) (fun y => f (r y)) (fun y => ok (r y)) (fun y => .pin (i y) false)
-      ((hi.pair (P.const u (.bit false))).tagged false))
+      ((hi.pair (P.const u (.bit false))).tag false))
   · apply P.map (fun t => (v t).gates.xs)
       (fun t i => D.pair ((v t).gkey i) ((v t).row i)) _ h.snd
     intro Y r u i _ hi
-    exact ((hi.fst.tagged true).tagged side).pair (gate_time (a ∘ r) (b ∘ r) side side
+    exact ((hi.fst.tag true).tag side).pair (gate_time (a ∘ r) (b ∘ r) side side
       j (v ∘ r) (fun y => f (r y)) (fun y => ok (r y))
       (fun y => (v (r y)).network.gate (i y)) hi.snd)
 

@@ -118,8 +118,8 @@ theorem emit (a : X → Grid A) (h : Uniform e a) :
       (j : A ⊕ p.I) :
       P u (fun y => ((a (r y)).net p).wkey ((a (r y)).link p (i y) j)) := by
     cases j with
-    | inl l => exact (h.read r u i hu hi l).tagged false
-    | inr l => exact (hi.pair (P.const u (p.key l))).tagged true
+    | inl l => exact (h.read r u i hu hi l).tag false
+    | inr l => exact (hi.pair (P.const u (p.key l))).tag true
   apply P.pair
   · have wires := P.combine (fun x => (a x).v) (fun _ => Key.bits) (fun x => (a x).vs)
       (fun _ => GraphSlots.bits) h.vars (P.const e (Key.bits.pack GraphSlots.bits.xs))
@@ -138,18 +138,18 @@ theorem emit (a : X → Grid A) (h : Uniform e a) :
         let q (y) := (i y).1
         let g (y : Y) (j : p.I) :=
           gateCode ((a (r y)).net p).wkey (relocate ((a (r y)).link p (q y)) (p.gate j))
-        refine (((hi.tagged false).tagged true).pair
+        refine (((hi.tag false).tag true).pair
           (fixedTable p.key p.ids g (fun y => (i y).2) hi.snd ?_))
         intro j
         have get := links r u q hu hi.fst
         unfold g
         cases p.gate j with
-        | pin l b => exact ((get l).pair (P.const u (.bit b))).tagged false
+        | pin l b => exact ((get l).pair (P.const u (.bit b))).tag false
         | nand l m n => exact (get l).nand (get m) (get n)
       · apply P.map (fun x => (a x).qs.xs) (fun x => (a x).q.code) _ h.sites
         intro Y r u i hu hi
-        exact ((hi.tagged true).tagged true).pair
-          (((links r u i hu hi p.out).pair (P.const u (.bit true))).tagged false)
+        exact ((hi.tag true).tag true).pair
+          (((links r u i hu hi p.out).pair (P.const u (.bit true))).tag false)
 
 /-- All sites use one fixed finite predicate, independent of input size. -/
 theorem np (a : X → Grid A) (h : Uniform e a) (l : List A) (all : ∀ j, j ∈ l)

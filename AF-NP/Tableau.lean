@@ -1,4 +1,6 @@
 import Tape
+import TileTime
+import TreeCost
 
 /-! A square of side T + 1 suffices for T steps, independently of the
 input length. A row has one choice bit shared by all sites. One Boolean

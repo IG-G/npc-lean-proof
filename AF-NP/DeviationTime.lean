@@ -1,6 +1,5 @@
 import TableDeviation
 import ArithTime
-import MemberUniform
 import NPTime
 
 /-!
@@ -18,8 +17,6 @@ open Reduction
 
 namespace P
 variable {X : Type} {e : X → D}
-
-private theorem pn (n : Nat) : P e (fun _ => D.num n) := P.const e _
 
 private theorem pick {α : Sort u} {b : Bool} {x y : α} (h : b = true) :
     (if b = true then x else y) = x := by simp [h]
@@ -67,13 +64,13 @@ theorem deviation_time (c : X → List Nat) (h : P e (fun x => D.table (c x))) :
     (P.read hc hi lt).cast (fun y => by rw [List.getElem_map])
   have hi' : P u (fun y => D.num (i y).val) := hi
   have modv : P u (fun y => D.num (((i y).val + 1) % (c (r y)).length)) := by
-    refine ((hi'.succ.eq hn).cond (pn 0) hi'.succ).cast (fun y => ?_)
+    refine ((hi'.succ.eq hn).cond (P.num 0) hi'.succ).cast (fun y => ?_)
     have bound := (i y).isLt
     rw [numEq]
     by_cases q : (i y).val + 1 = (c (r y)).length
     · rw [pick (decide_eq_true q), q, Nat.mod_self]
     · rw [pickNo (decide_eq_false q), Nat.mod_eq_of_lt (by omega)]
-  refine (((entry.eq hi').cond (pn 0) ((entry.eq modv).cond (pn 0) (pn 1))).cast
+  refine (((entry.eq hi').cond (P.num 0) ((entry.eq modv).cond (P.num 0) (P.num 1))).cast
     (fun y => ?_))
   rw [numEq, numEq]
   change _ = D.list (List.replicate (if deviates (c (r y)) (i y) then 1 else 0) D.nil)

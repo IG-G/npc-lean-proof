@@ -1,4 +1,3 @@
-import Bijection
 import GraphSAT
 import TableCheck
 import SelectRotation

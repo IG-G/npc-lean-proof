@@ -1,4 +1,6 @@
 import Tape
+import TileTime
+import TreeCost
 
 /-!
 Parallel stack tracks for the one-tape interpreter. Cell j contains the

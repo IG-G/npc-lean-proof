@@ -1,6 +1,5 @@
 import PrintTable
 import NatTime
-import ListTime
 namespace TreeTime
 open Lift
 structure ChartInput where

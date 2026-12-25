@@ -100,15 +100,6 @@ private theorem sumRows {A B : Family} (a : ∀ c, Key (A c)) (b : ∀ c, Key (B
   · simpa [raw,Key.sum] using hp ⟨c,i⟩
   · simpa [raw,Key.sum] using hq ⟨c,i⟩
 
-
-private theorem onPos {p : X → Pos} (v : X → Pos → D)
-    (h : P e (fun x => Key.pos (p x))) (s : ∀ j, P e (fun x => v x j)) :
-    P e (fun x => v x (p x)) := by
-  refine ((h.eq (P.const _ (Key.pos .left))).cond (s .left)
-    ((h.eq (P.const _ (Key.pos .mid))).cond (s .mid) (s .right))).cast ?_
-  intro x
-  cases p x <;> simp [Key.pos,three]
-
 private def output (c : List Nat) (i : Clause c.length) : D := (encode c).row i
 
 private theorem fixed : Rows (A := fun _ => Bool) (fun _ => Key.bits)
@@ -156,7 +147,7 @@ private theorem matrices : Rows (A := fun c =>
   have i : P u (fun y => D.num (z y).2.1.val) := hz.snd.fst
   have j : P u (fun y => D.num (z y).2.2.1.val) := hz.snd.snd.fst
   have k : P u (fun y => D.num (z y).2.2.2.val) := hz.snd.snd.snd
-  refine onPos (fun y t => output (r y) (.inr (.inr (.inr (t,(z y).2))))) p ?_
+  refine P.posCases (fun y t => output (r y) (.inr (.inr (.inr (t,(z y).2))))) p ?_
   intro t
   cases t with
   | left =>

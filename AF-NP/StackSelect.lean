@@ -1,7 +1,6 @@
 import StackPrims
 import StackTools
 import StackTotalCore
-import TapeBridge
 
 /-!
 Select a subsequence of a serialized tree list. Each iteration chooses

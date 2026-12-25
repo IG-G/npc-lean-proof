@@ -113,12 +113,12 @@ theorem uniform (p : Poly) :
     have hz : P u (fun y => D.num (z y).val) := hi.snd
     have lim : P u (fun y => D.num (n (r y))) := time.pull r hu
     cases j with
-    | first => exact ht.isZero.tagged true
-    | last => exact (numEq ht lim).tagged true
-    | zero => exact hz.isZero.tagged true
-    | live => exact (inside hu hz).tagged true
-    | bit => exact (readInput hu hz).tagged true
-    | choice => exact (ht.tagged false).tagged false
+    | first => exact ht.isZero.tag true
+    | last => exact (numEq ht lim).tag true
+    | zero => exact hz.isZero.tag true
+    | live => exact (inside hu hz).tag true
+    | bit => exact (readInput hu hz).tag true
+    | choice => exact (ht.tag false).tag false
     | atCell d c =>
       have atPos : P u (fun y => key (r y) (loc (i y) d)) := by
         cases d with
@@ -126,7 +126,7 @@ theorem uniform (p : Poly) :
         | here => exact hi
         | next => exact ht.pair (nextIndex (i := z) lim hz)
         | later => exact (nextIndex (i := t) lim ht).pair hz
-      exact ((atPos.pair (P.const u (m.cellKey c))).tagged true).tagged false
+      exact ((atPos.pair (P.const u (m.cellKey c))).tag true).tag false
 
 #print axioms uniform
 end TapeMachine

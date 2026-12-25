@@ -1,8 +1,5 @@
-import WidthPrint
 import DeviationTime
 import DeviationScale
-import Completeness
-import BinaryCompleteness
 import TapeTotal
 
 /-!
@@ -36,15 +33,6 @@ theorem restricted_np (p q : Nat) : NP D.table (Restricted p q) := by
   refine ⟨f, hf, fun c => ?_⟩
   rw [← ok c]
   exact ⟨fun h => ⟨h.1, decide_eq_true h.2⟩, fun h => ⟨h.1, of_decide_eq_true h.2⟩⟩
-
-namespace ChartInput
-
-/-- The rescaled chart of `DeviationScale.lean` is the one the widened
-input prints. -/
-theorem widen_chart (z : ChartInput) (s : Nat) :
-    (z.widen s).chart = Reduction.scaled z.H z.J z.parts z.l s z.pos := rfl
-
-end ChartInput
 
 /-- The printed rescaled table: the equivalence of Section 178 at the
 raised parameter, and the bound on the deviation of the printed table. -/

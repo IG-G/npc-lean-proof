@@ -18,8 +18,6 @@ namespace ChartInput
 /-- The input record of `Wide` at the width of the construction. -/
 def wide (z : ChartInput) : Wide := ⟨z, z.l.xs.length, z.pos⟩
 
-theorem wide_chart (z : ChartInput) : z.wide.chart = z.chart := rfl
-
 /-- The two records print the same target. Both sides choose a decidable
 equality to search the orbit, and the choice does not matter. -/
 theorem wide_target (z : ChartInput) : z.wide.target = z.target := by

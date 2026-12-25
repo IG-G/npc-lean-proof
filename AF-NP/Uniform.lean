@@ -34,6 +34,9 @@ theorem pair (h : P e a) (k : P e b) : P e (fun x => D.pair (a x) (b x)) := by
   obtain ⟨g,hg⟩ := k
   exact ⟨.pair f g,fun x => by simp [hf,hg]⟩
 
+theorem tag (h : P e a) (t : Bool) : P e (fun x => D.pair (.bit t) (a x)) :=
+  (P.const e (.bit t)).pair h
+
 theorem fst (h : P e a) : P e (fun x => (a x).fst) := by
   obtain ⟨f,hf⟩ := h
   exact ⟨.fst f,fun x => by simp [hf]⟩

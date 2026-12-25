@@ -89,12 +89,9 @@ theorem emit (a : X → Net) (h : P e (fun x => (a x).code)) :
 end Net
 namespace P
 
-theorem tagged {a : X → D} (h : P e a) (b : Bool) :
-    P e (fun x => D.pair (.bit b) (a x)) := (P.const e (.bit b)).pair h
-
 theorem nand {a b c : X → D} (x : P e a) (y : P e b) (z : P e c) :
     P e (fun i => D.pair (.bit true) (.pair (a i) (.pair (b i) (c i)))) :=
-  (x.pair (y.pair z)).tagged true
+  (x.pair (y.pair z)).tag true
 
 end P
 
@@ -103,7 +100,7 @@ namespace CNF
 private theorem putNeg {a : X → CNF} {i : ∀ x, (a x).Q} (p : Pos)
     (h : P e (fun x => (a x).lit (i x) p)) :
     P e (fun x => (a x).net.wkey ((a x).neg (i x) p)) := by
-  refine (h.fst.pair (h.snd.eq (P.const e (.bit false)))).tagged false |>.cast ?_
+  refine (h.fst.pair (h.snd.eq (P.const e (.bit false)))).tag false |>.cast ?_
   intro x
   change D.pair _ (D.pair _ (D.bit (decide
     (D.bit ((a x).f (i x) p).2 = D.bit false)))) =
@@ -119,37 +116,37 @@ theorem emit (a : X → CNF) (h : P e (fun x => (a x).code)) :
     · simp only [GraphSlots.cross,List.map_flatMap]
       apply P.flatMap (fun x => (a x).vars.xs) (fun x => (a x).v.code) _ h.fst
       intro Y r u i _ hi
-      let wire (b : Bool) := (hi.pair (P.const u (.bit b))).tagged false
+      let wire (b : Bool) := (hi.pair (P.const u (.bit b))).tag false
       exact (wire false).pair ((wire true).pair (P.const u .nil))
     · apply P.triples (fun x => (a x).clauses) src _ h.snd
       intro Y r u i _ hi p
-      exact (hi.fst.pair (P.const u (Key.pos p))).tagged true
+      exact (hi.fst.pair (P.const u (Key.pos p))).tag true
   · apply P.blocks (fun x => (a x).vars)
       (fun x => combine (GraphSlots.cross (a x).clauses positions) (a x).clauses)
       (fun x i => .pair ((a x).net.gkey i) ((a x).net.row i))
     · apply P.map (fun x => (a x).vars.xs) (fun x => (a x).v.code) _ h.fst
       intro Y r u i _ hi
-      let wire (b : Bool) := (hi.pair (P.const u (.bit b))).tagged false
-      exact (hi.tagged false).pair ((wire false).nand (wire false) (wire true))
+      let wire (b : Bool) := (hi.pair (P.const u (.bit b))).tag false
+      exact (hi.tag false).pair ((wire false).nand (wire false) (wire true))
     · apply P.blocks (fun x => GraphSlots.cross (a x).clauses positions) (fun x => (a x).clauses)
         (fun x i => .pair ((a x).net.gkey (.inr i)) ((a x).net.row (.inr i)))
       · apply P.triples (fun x => (a x).clauses) src _ h.snd
         intro Y r u i _ hi p
         let key (j : Pos) := hi.fst.pair (P.const u (Key.pos j))
-        let wire (j : Pos) := (key j).tagged true
+        let wire (j : Pos) := (key j).tag true
         have l := putNeg (a := a ∘ r) (i := i) left hi.snd.fst
         have k := putNeg (a := a ∘ r) (i := i) mid hi.snd.snd.fst
         have t := putNeg (a := a ∘ r) (i := i) right hi.snd.snd.snd
-        apply P.pair (((key p).tagged false).tagged true)
+        apply P.pair (((key p).tag false).tag true)
         cases p
         · exact l.nand k (wire left)
         · exact (wire left).nand (wire left) (wire mid)
         · exact (wire mid).nand t (wire right)
       · apply P.map (fun x => (a x).clauses.xs) src _ h.snd
         intro Y r u i _ hi
-        let wire := (hi.fst.pair (P.const u (Key.pos right))).tagged true
-        exact ((hi.fst.tagged true).tagged true).pair
-          ((wire.pair (P.const u (.bit true))).tagged false)
+        let wire := (hi.fst.pair (P.const u (Key.pos right))).tag true
+        exact ((hi.fst.tag true).tag true).pair
+          ((wire.pair (P.const u (.bit true))).tag false)
 
 #print axioms emit
 end CNF

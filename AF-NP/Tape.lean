@@ -1,5 +1,4 @@
-import TileTime
-import TreeCost
+import Cover
 
 /-! A one-tape nondeterministic machine. States and tape alphabet are
 arbitrary fixed finite types. The input starts at cell zero, the head

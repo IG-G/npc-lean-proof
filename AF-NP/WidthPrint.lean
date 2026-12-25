@@ -141,8 +141,6 @@ private theorem row_backE (z : Wide) (p : Point z.chart) :
 
 variable {X : Type} {e : X → D}
 
-private theorem pn (n : Nat) : P e (fun _ => D.num n) := P.const e _
-
 private theorem choose {m n : X → Nat} {a b : X → D}
     (h : P e (fun x => D.num (m x))) (k : P e (fun x => D.num (n x)))
     (yes : P e a) (no : P e b) :
@@ -163,24 +161,30 @@ private theorem buildC {i j : X → D} {h t k : X → Nat}
     (pi : P e i) (pj : P e j) (ph : P e (fun x => D.num (h x)))
     (pt : P e (fun x => D.num (t x))) (pk : P e (fun x => D.num (k x))) :
     P e (fun x => goC (i x) (j x) (h x) (t x) (k x)) :=
-  choose pt (pn 0) (mkCell pi (pn 3) (pn 0)) <|
-  choose pt (pn 1) (mkCell pi (pn 4) (pn 0)) <|
-  choose pt (pn 2) (mkCell pi (pn 5) (pn 0)) <|
-  choose pt (pn 3) (choose pk.succ ph (mkCell pi (pn 1) (pn 0)) (mkCell pi (pn 3) pk.succ)) <|
-  choose pt (pn 4) (choose pk.succ ph (mkCell pi (pn 2) (pn 0)) (mkCell pi (pn 4) pk.succ)) <|
-  choose pt (pn 5) (choose pk ph (mkCell pj (pn 0) (pn 0)) (mkCell pi (pn 5) pk.succ))
+  choose pt (P.num 0) (mkCell pi (P.num 3) (P.num 0)) <|
+  choose pt (P.num 1) (mkCell pi (P.num 4) (P.num 0)) <|
+  choose pt (P.num 2) (mkCell pi (P.num 5) (P.num 0)) <|
+  choose pt (P.num 3)
+    (choose pk.succ ph (mkCell pi (P.num 1) (P.num 0)) (mkCell pi (P.num 3) pk.succ)) <|
+  choose pt (P.num 4)
+    (choose pk.succ ph (mkCell pi (P.num 2) (P.num 0)) (mkCell pi (P.num 4) pk.succ)) <|
+  choose pt (P.num 5)
+    (choose pk ph (mkCell pj (P.num 0) (P.num 0)) (mkCell pi (P.num 5) pk.succ))
     (mkCell pi pt pk)
 
 private theorem buildBack {i j : X → D} {L t k : X → Nat}
     (pi : P e i) (pj : P e j) (pl : P e (fun x => D.num (L x)))
     (pt : P e (fun x => D.num (t x))) (pk : P e (fun x => D.num (k x))) :
     P e (fun x => goBack (i x) (j x) (L x) (t x) (k x)) :=
-  choose pt (pn 0) (mkCell pi (pn 6) pl.pred) <|
-  choose pt (pn 1) (mkCell pi (pn 7) pl.pred) <|
-  choose pt (pn 2) (mkCell pj (pn 8) pl.pred) <|
-  choose pt (pn 6) (choose pk (pn 0) (mkCell pi (pn 0) (pn 0)) (mkCell pi (pn 6) pk.pred)) <|
-  choose pt (pn 7) (choose pk (pn 0) (mkCell pi (pn 1) (pn 0)) (mkCell pi (pn 7) pk.pred)) <|
-  choose pt (pn 8) (choose pk (pn 0) (mkCell pi (pn 2) (pn 0)) (mkCell pi (pn 8) pk.pred))
+  choose pt (P.num 0) (mkCell pi (P.num 6) pl.pred) <|
+  choose pt (P.num 1) (mkCell pi (P.num 7) pl.pred) <|
+  choose pt (P.num 2) (mkCell pj (P.num 8) pl.pred) <|
+  choose pt (P.num 6)
+    (choose pk (P.num 0) (mkCell pi (P.num 0) (P.num 0)) (mkCell pi (P.num 6) pk.pred)) <|
+  choose pt (P.num 7)
+    (choose pk (P.num 0) (mkCell pi (P.num 1) (P.num 0)) (mkCell pi (P.num 7) pk.pred)) <|
+  choose pt (P.num 8)
+    (choose pk (P.num 0) (mkCell pi (P.num 2) (P.num 0)) (mkCell pi (P.num 8) pk.pred))
     (mkCell pi pt pk)
 
 private theorem plus {m n : X → Nat}
@@ -192,7 +196,7 @@ private theorem plus {m n : X → Nat}
 private theorem scale (c : Nat) {m : X → Nat} (h : P e (fun x => D.num (m x))) :
     P e (fun x => D.num (c * m x)) := by
   induction c with
-  | zero => simpa only [Nat.zero_mul] using (pn (e := e) 0)
+  | zero => simpa only [Nat.zero_mul] using (P.num (e := e) 0)
   | succ c ih => simpa only [Nat.succ_mul] using plus ih h
 
 private def record (z : Wide) (i : z.I) :=
@@ -243,7 +247,7 @@ private theorem path {i : X → D} {n : X → Nat} (t : Nat)
   refine (P.map (fun x => (Cover.fin (n x)).xs) (fun x => (Key.fin (n x)).code)
     (fun x k => cell (i x) t k.val) hn.range ?_).cast ?_
   · intro Y r u k he hk
-    exact mkCell (hi.pull r he) (pn t) (n := fun y => (k y).val) hk
+    exact mkCell (hi.pull r he) (P.num t) (n := fun y => (k y).val) hk
   · intro x
     simp only [Cover.fin,List.map_ofFn]
     rfl
@@ -256,8 +260,8 @@ private theorem cells (z : X → Wide) (h : P e (fun x => (z x).code))
   have paths := (path 3 hi g).append ((path 4 hi g).append ((path 5 hi g.succ).append
     ((path 6 hi w).append ((path 7 hi w).append (path 8 hi w)))))
   simp only [Chart.block, List.map_cons, List.map_append, List.map_ofFn, D.list]
-  exact (mkCell hi (pn 0) (pn 0)).pair ((mkCell hi (pn 1) (pn 0)).pair
-    ((mkCell hi (pn 2) (pn 0)).pair paths))
+  exact (mkCell hi (P.num 0) (P.num 0)).pair ((mkCell hi (P.num 1) (P.num 0)).pair
+    ((mkCell hi (P.num 2) (P.num 0)).pair paths))
 
 private def points (z : Wide) := (z.chart.cover z.l).xs
 
@@ -284,7 +288,7 @@ private theorem power (z : Wide) (j : Nat) :
 private theorem walk (z : X → Wide) (h : P e (fun x => (z x).code))
     {j : X → Nat} (hj : P e (fun x => D.num (j x))) :
     P e (fun x => (z x).row (Cover.walk (z x).chart.X (z x).start (j x))) := by
-  have startCode := followX z h (fun x => .A (z x).a) (mkCell h.fst.fst (pn 0) (pn 0))
+  have startCode := followX z h (fun x => .A (z x).a) (mkCell h.fst.fst (P.num 0) (P.num 0))
   refine (P.fold (fun x => List.replicate (j x) D.nil) (fun _ => id)
     (fun x => (z x).row) (fun x => (z x).start) (fun x s _ => (z x).chart.X.g s)
     ?_ startCode (expanded z h) ?_ ?_).cast ?_

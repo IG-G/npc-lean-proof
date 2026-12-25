@@ -43,17 +43,6 @@ theorem sum (a : ∀ x, Key (A x)) (b : ∀ x, Key (B x))
 
 end Each
 
-theorem posCases {p : X → Pos} (v : X → Pos → D)
-    (h : P e (fun x => Key.pos (p x))) (s : ∀ j, P e (fun x => v x j)) :
-    P e (fun x => v x (p x)) := by
-  refine ((h.eq (P.const _ (Key.pos .left))).cond (s .left)
-    ((h.eq (P.const _ (Key.pos .mid))).cond (s .mid) (s .right))).cast ?_
-  intro x
-  cases p x <;> simp [Key.pos,three]
-
-theorem tag {a : X → D} (h : P e a) (b : Bool) :
-    P e (fun x => D.pair (.bit b) (a x)) := (P.const e (.bit b)).pair h
-
 theorem bitNot {t : X → Bool} (h : P e (fun x => D.bit (t x))) :
     P e (fun x => D.bit (!(t x))) :=
   (h.eq (P.const _ (.bit false))).cast (fun x => by cases t x <;> rfl)

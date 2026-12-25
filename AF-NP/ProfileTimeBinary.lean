@@ -13,11 +13,11 @@ def State.code (t : State) := D.pair t.s.net.code
 private theorem moved (v : X → Net) (g : ∀ x, Gate (v x).V)
     (h : P e (fun x => gateCode (v x).wkey (g x))) :
     P e (fun x => gateCode ((v x).wkey.sum Key.pos) (move (g x))) := by
-  let a := h.snd.fst.tagged false
-  let b := h.snd.snd.fst.tagged false
-  let c := h.snd.snd.snd.tagged false
+  let a := h.snd.fst.tag false
+  let b := h.snd.snd.fst.tag false
+  let c := h.snd.snd.snd.tag false
   refine ((h.fst.eq (P.const e (.bit true))).cond
-    ((a.pair (b.pair c)).tagged true) ((a.pair h.snd.snd).tagged false)).cast ?_
+    ((a.pair (b.pair c)).tag true) ((a.pair h.snd.snd).tag false)).cast ?_
   intro x; cases g x <;> rfl
 
 private theorem fixedRows (t : X → State) (b : Bool) (h : P e (fun x => (t x).code)) :
@@ -25,17 +25,17 @@ private theorem fixedRows (t : X → State) (b : Bool) (h : P e (fun x => (t x).
       D.pair ((step (t x) b).s.net.gkey (.inr i)) ((step (t x) b).s.net.row (.inr i))))) := by
   let w (i : Pos) := P.const e (D.pair (.bit true) (Key.pos i))
   let point (i : FourPositions.Point) := P.const e (D.pair (.bit true) (Key.point i))
-  let pin := ((w .right).pair (P.const e (.bit true))).tagged false
-  let r := h.snd.fst.tagged false
-  let q := h.snd.snd.fst.tagged false
+  let pin := ((w .right).pair (P.const e (.bit true))).tag false
+  let r := h.snd.fst.tag false
+  let q := h.snd.snd.fst.tag false
   let last := ((point .D).pair pin).pair (P.const e .nil)
   cases b
-  · exact ((point .A).pair ((r.pair (r.pair (w .mid))).tagged true)).pair
-      (((point .B).pair ((r.pair ((w .left).pair (w .mid))).tagged true)).pair
+  · exact ((point .A).pair ((r.pair (r.pair (w .mid))).tag true)).pair
+      (((point .B).pair ((r.pair ((w .left).pair (w .mid))).tag true)).pair
         (((point .C).pair pin).pair last))
-  · exact ((point .A).pair (((w .left).pair ((w .left).pair (w .mid))).tagged true)).pair
-      (((point .B).pair (((w .left).pair (r.pair (w .mid))).tagged true)).pair
-        (((point .C).pair (((w .left).pair (q.pair (w .right))).tagged true)).pair last))
+  · exact ((point .A).pair (((w .left).pair ((w .left).pair (w .mid))).tag true)).pair
+      (((point .B).pair (((w .left).pair (r.pair (w .mid))).tag true)).pair
+        (((point .C).pair (((w .left).pair (q.pair (w .right))).tag true)).pair last))
 
 private theorem step_time (t : X → State) (b : Bool) (h : P e (fun x => (t x).code)) :
     P e (fun x => (step (t x) b).code) := by
@@ -50,19 +50,19 @@ private theorem step_time (t : X → State) (b : Bool) (h : P e (fun x => (t x).
     apply P.map (fun x => (v x).gates.xs)
       (fun x i => D.pair ((v x).gkey i) ((v x).row i)) _ h.fst.snd
     intro Y r u i _ hi
-    exact (hi.fst.tagged false).pair
+    exact (hi.fst.tag false).pair
       (moved (v ∘ r) (fun y => (v (r y)).network.gate (i y)) hi.snd)
   have marks : P e (fun x => (step (t x) b).s.net.wkey.pack (step (t x) b).s.marks) := by
     unfold Key.pack
     simp only [step,List.map_map]
     exact P.map (fun x => (t x).s.marks) (fun x => (v x).wkey.code)
       (fun x i => D.pair (.bit false) ((v x).wkey i)) h.snd.snd.snd
-      (fun _ _ _ _ hi => hi.tagged false)
+      (fun _ _ _ _ hi => hi.tag false)
   have hr : P e (fun x => (step (t x) b).s.net.wkey (step (t x) b).s.root) := by
     cases b
     · exact P.const e (.pair (.bit true) (Key.pos .left))
-    · exact h.snd.fst.tagged false
-  exact (wires.pair gates).pair (hr.pair ((h.snd.snd.fst.tagged false).pair marks))
+    · exact h.snd.fst.tag false
+  exact (wires.pair gates).pair (hr.pair ((h.snd.snd.fst.tag false).pair marks))
 
 private theorem finish_time (t : X → State) (h : P e (fun x => (t x).code)) :
     P e (fun x => (finish (t x).s).code) := by
@@ -70,9 +70,9 @@ private theorem finish_time (t : X → State) (h : P e (fun x => (t x).code)) :
   have old := P.map (fun x => (v x).gates.xs)
     (fun x i => D.pair ((v x).gkey i) ((v x).row i))
     (fun x i => D.pair (.pair (.bit false) ((v x).gkey i)) ((v x).row i)) h.fst.snd
-    (fun _ _ _ _ hi => (hi.fst.tagged false).pair hi.snd)
+    (fun _ _ _ _ hi => (hi.fst.tag false).pair hi.snd)
   have pin := ((P.const e (.pair (.bit true) .nil)).pair
-    ((h.snd.fst.pair (P.const e (.bit true))).tagged false)).pair (P.const e .nil)
+    ((h.snd.fst.pair (P.const e (.bit true))).tag false)).pair (P.const e .nil)
   refine h.fst.fst.pair ?_
   refine P.blocks (fun x => (v x).gates) (fun _ => (⟨[()],by simp,by intro i; simp⟩ : Lift.Cover Unit))
     (fun x i => D.pair ((finish (t x).s).gkey i) ((finish (t x).s).row i)) old pin

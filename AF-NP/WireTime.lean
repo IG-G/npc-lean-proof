@@ -1,5 +1,4 @@
 import ReachTime
-import CompletionTracks
 /-! Finding the two full permutations with a fixed number of rounds.
 Run the same bounded scan for each of the two spare orientations. One
 scan has matching parity. No numerical parity oracle is used. -/

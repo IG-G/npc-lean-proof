@@ -59,10 +59,10 @@ private theorem old_time (i : ∀ x, (z x).I) (hu : P e (fun x => (z x).k (u (z 
     · exact ny
   have divert := hi.fst.eq hu
   have start := P.const e (D.pair (.bit true) (.pair (.bit false) (.bit false)))
-  have H := divert.cond start (hi.snd.fst.tagged false)
-  have J := divert.cond start (hi.snd.snd.fst.tagged false)
+  have H := divert.cond start (hi.snd.fst.tag false)
+  have J := divert.cond start (hi.snd.snd.fst.tag false)
   have label := plus shift (b := fun x => (z x).parts (i x)) hi.snd.snd.snd
-  refine ((hi.fst.tagged false).pair (H.pair (J.pair label))).cast ?_
+  refine ((hi.fst.tag false).pair (H.pair (J.pair label))).cast ?_
   intro x
   have eq := (z x).k.inj.eq_iff (a := i x) (b := u (z x))
   simp only [source,data,D.fst,D.snd,entry,PH,PJ,route,parts]
@@ -106,8 +106,8 @@ private theorem copy_time (i : ∀ x, Fin (y x).l.xs.length)
       rw [List.getElem_map]
       rfl
   have label := plus shift (b := fun x => (y x).parts ((y x).l.xs.get (i x))) row.snd.snd.snd
-  have here := (hi.tagged true).tagged true
-  have next := (hi.succ.eq ny).cond (hv.tagged false) ((hi.succ.tagged true).tagged true)
+  have here := (hi.tag true).tag true
+  have next := (hi.succ.eq ny).cond (hv.tag false) ((hi.succ.tag true).tag true)
   refine (here.pair (next.pair (next.pair label))).cast ?_
   intro x
   simp only [entry,PH,PJ,route,parts,decide_eq_true_eq,D.num_inj.eq_iff]
@@ -126,7 +126,7 @@ theorem pad_time (hz : P e (fun x => (z x).code)) (hy : P e (fun x => (y x).code
   have ny := length_time y hy
   have hu := next_time z (fun x => (z x).a) hz hz.fst
   have hv := next_time z (fun x => u (z x)) hz hu
-  refine (hz.fst.tagged false).pair ?_
+  refine (hz.fst.tag false).pair ?_
   change P e (fun x => D.list ((cover (z x) (y x)).xs.map (entry (z x) (y x) rev)))
   simp only [cover,GraphSAT.combine,List.map_append,List.map_map,Function.comp_def]
   apply P.append

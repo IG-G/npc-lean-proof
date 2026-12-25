@@ -8,6 +8,14 @@ def Key.pos : Key Pos where
   code := three .nil (.pair .nil .nil) (.pair .nil (.pair .nil .nil))
   inj := by intro i j h; cases i <;> cases j <;> simp [three] at *
 
+theorem P.posCases {X : Type} {e : X → D} {p : X → Pos} (v : X → Pos → D)
+    (h : P e (fun x => Key.pos (p x))) (s : ∀ j, P e (fun x => v x j)) :
+    P e (fun x => v x (p x)) := by
+  refine ((h.eq (P.const _ (Key.pos .left))).cond (s .left)
+    ((h.eq (P.const _ (Key.pos .mid))).cond (s .mid) (s .right))).cast ?_
+  intro x
+  cases p x <;> simp [Key.pos,three]
+
 structure CNF where
   V : Type
   Q : Type

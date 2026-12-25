@@ -2,7 +2,6 @@ import WiringTime
 import SiteTime
 import PrintTime
 import MemberUniform
-import CircuitTime
 import NetVerifier
 
 /-!

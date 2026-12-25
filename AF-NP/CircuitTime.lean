@@ -67,15 +67,15 @@ theorem emit {bits gates : Nat → Nat}
     apply P.blocks inputs (fun w => GraphSAT.combine (rows w) Circuit.outputRow) row
     · apply P.map (fun w => (inputs w).xs) (fun w => (k w).code) _ wordLength.range
       intro Y r u i hu hi
-      let x := hi.tagged false
-      exact x.pair ((x.pair (readBit r u i hu hi)).tagged false)
+      let x := hi.tag false
+      exact x.pair ((x.pair (readBit r u i hu hi)).tag false)
     · apply P.blocks rows (fun _ => Circuit.outputRow) (fun x i => row x (.inr i))
       · apply P.map (fun w => (rows w).xs) (fun w i => .pair (m w i) (data w i)) _ hc.snd.fst
         intro Y r u i _ hi
-        exact ((hi.fst.tagged false).tagged true).pair
-          (hi.snd.fst.nand hi.snd.snd ((hi.fst.tagged true).tagged true))
-      · let key := ((P.const word .nil).tagged true).tagged true
-        let pin := (hc.snd.snd.pair (P.const word (.bit true))).tagged false
+        exact ((hi.fst.tag false).tag true).pair
+          (hi.snd.fst.nand hi.snd.snd ((hi.fst.tag true).tag true))
+      · let key := ((P.const word .nil).tag true).tag true
+        let pin := (hc.snd.snd.pair (P.const word (.bit true))).tag false
         exact (key.pair pin).pair (P.const word .nil)
 
 #print axioms emit

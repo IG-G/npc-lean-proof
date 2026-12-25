@@ -1,4 +1,6 @@
 import Tape
+import TileTime
+import TreeCost
 
 /-! Finite control with finitely many stacks of bits. Each transition
 examines the top symbols and changes at most one stack. -/

@@ -30,13 +30,6 @@ theorem bits_inj : Function.Injective bits := by
   intro d e eq
   exact (bits_unique d e [] [] (by simpa using eq)).1
 
-theorem bits_prefix {d e : D} : d.bits <+: e.bits ↔ d = e := by
-  constructor
-  · rintro ⟨x,h⟩
-    exact (bits_unique d e x [] (by simpa using h)).1
-  · rintro rfl
-    exact List.prefix_refl _
-
 #print axioms bits_length
 #print axioms bits_unique
 #print axioms bits_inj

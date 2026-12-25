@@ -50,9 +50,9 @@ theorem query_uniform (p q : Poly) :
     | bit =>
       have pos : P u (fun y => D.num (i y).2.val) := hi.snd
       have after := outside (n.pull r hu) pos
-      exact (after.cond old ((pos.tagged false).tagged false)).cast
+      exact (after.cond old ((pos.tag false).tag false)).cast
         (fun y => bit_probe m (r y) (b (r y)) _ (i y))
-    | choice | atCell => exact (old.snd.tagged true).tagged false
+    | choice | atCell => exact (old.snd.tag true).tag false
     | _ => exact old
 
 #print axioms query_uniform

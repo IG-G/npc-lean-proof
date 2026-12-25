@@ -36,6 +36,8 @@ def D.table (c : List Nat) : D := Key.nats.pack c
 namespace P
 variable {X : Type} {e : X → D} {n i : X → Nat} {xs : X → List D}
 
+theorem num (k : Nat) : P e (fun _ => D.num k) := P.const e _
+
 theorem length (h : P e (fun x => D.list (xs x))) :
     P e (fun x => D.num (xs x).length) := by
   obtain ⟨p,hp⟩ := h
