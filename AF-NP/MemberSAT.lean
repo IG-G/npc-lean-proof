@@ -1,5 +1,6 @@
 import GraphSAT
 import TableCheck
+import FiniteSearch
 
 /-!
 A uniform family of three-literal constraints for arbitrary raw tables.

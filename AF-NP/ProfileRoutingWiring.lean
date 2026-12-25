@@ -96,9 +96,6 @@ noncomputable def iso : Iso (Solutions c) (w.partition m l i).Input :=
   (relayIso c w.plan).trans
     (threadIso _ w.len (siteCover m l w.len) (w.H m l) (w.J m l) rfl rfl)
 
-theorem iso_apply (x : Solutions c) :
-    ((w.iso m l i).toFun x).val = extend w.plan w.len x.val := rfl
-
 noncomputable def phaseIso (x : Solutions c)
     (res : P → Fin 3) (track : P → P) (h : P → Nat)
     (paths : ∀ p, Steps (c.xH x.val) (x.val.f (c.headH p)) (track p) (h p))

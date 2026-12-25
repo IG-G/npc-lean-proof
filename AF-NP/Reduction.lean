@@ -56,6 +56,17 @@ structure Target where
   positive : 0 < degree
   table : Perm (Fin degree)
 
+/-- A table lists images in order, starting at index zero. -/
+def tableEntries (t : Target) : List Nat :=
+  List.ofFn (fun i => (t.table.f i).val)
+
+theorem tableEntries_length (t : Target) : (tableEntries t).length = t.degree :=
+  List.length_ofFn
+
+theorem tableEntries_get (t : Target) (i : Fin t.degree) :
+    (tableEntries t)[i.val]'(by rw [tableEntries_length]; exact i.isLt) = (t.table.f i).val :=
+  List.getElem_ofFn _
+
 def limit (edges : Nat) := 612 * (408 * edges + 8) * (408 * edges + 8)
 
 variable {g : E → Bool → V}
@@ -101,5 +112,8 @@ theorem graph_iff (g : E → Bool → V) (l : Cover E) :
 #print axioms partition
 #print axioms forEveryWiring
 #print axioms graph_iff
+#print axioms tableEntries
+#print axioms tableEntries_length
+#print axioms tableEntries_get
 
 end Reduction

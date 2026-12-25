@@ -1,4 +1,4 @@
-import PrintTable
+import Reduction
 import NatTime
 namespace TreeTime
 open Lift

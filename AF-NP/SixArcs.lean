@@ -24,14 +24,6 @@ private theorem reverse_iter (l : Lift.Cover A) (hf : Function.Injective f)
       exact ⟨k+1, rfl⟩
   exact iter_of_reach (forwards.symm l.xs l.all hf)
 
-theorem covered_of_hits (l : Lift.Cover A) (hf : Function.Injective f)
-    (hits : Hits f m) : Covered f m := by
-  intro x
-  obtain ⟨n, i, h⟩ := hits x
-  obtain ⟨k, hk⟩ := reverse_iter l hf n x
-  rw [h] at hk
-  exact ⟨i, k, hk⟩
-
 theorem hits_of_covered (l : Lift.Cover A) (hf : Function.Injective f)
     (cov : Covered f m) : Hits f m := by
   intro x

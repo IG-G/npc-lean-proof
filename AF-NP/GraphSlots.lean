@@ -73,7 +73,6 @@ inductive Part (E : Type) where
   | first (p : Port E)
   | middle (p : Port E)
   | last (p : Port E)
-  deriving DecidableEq
 
 variable {s : Port E → Bool}
 open Point

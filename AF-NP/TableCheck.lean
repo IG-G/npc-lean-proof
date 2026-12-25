@@ -1,4 +1,4 @@
-import PrintTable
+import Reduction
 
 /-!
 Verification of raw lists of natural numbers for Section 189. Both

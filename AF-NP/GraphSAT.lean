@@ -74,13 +74,6 @@ theorem split_iff (f : Formula V C) :
 abbrev Vertex (V C : Type) := Pos ⊕ ((Name V C × Bool) ⊕ (Test C × Pos))
 abbrev Edge (V C : Type) := Pos ⊕ ((Name V C × Pos) ⊕ ((Test C × Pos) × Bool))
 
--- Give the expanded sum types direct instances for downstream finite scans.
-instance vertexEq [DecidableEq V] [DecidableEq C] : DecidableEq (Vertex V C) :=
-  instDecidableEqSum
-
-instance edgeEq [DecidableEq V] [DecidableEq C] : DecidableEq (Edge V C) :=
-  instDecidableEqSum
-
 def palette (i : Pos) : Vertex V C := .inl i
 def lit (n : Name V C) (j : Bool) : Vertex V C := .inr (.inl (n,j))
 def corner (q : Test C) (i : Pos) : Vertex V C := .inr (.inr (q,i))

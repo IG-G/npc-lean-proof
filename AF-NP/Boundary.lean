@@ -2,7 +2,7 @@
 Independent check of boundary saturation in Sections 179-181 of
 alternative-reduction.md, Lean 4.36.0, using only the default imports.
 C is the target, D is the inverse of E, and t is the permutation T.
-Each theorem states its own hypotheses. Compiler.lean composes the reduction.
+Each theorem states its own hypotheses. Completeness.lean composes the reduction.
 -/
 namespace Boundary
 

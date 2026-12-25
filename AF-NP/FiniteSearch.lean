@@ -97,12 +97,6 @@ def reachDec [DecidableEq α] (l : Lift.Cover α) (f : α → α) (x y : α) :
   decidable_of_iff (hit f y x l.xs.length = true)
     ((hit_iff f y x _).trans (reach_bounded l f x y).symm)
 
-def allDec (l : Lift.Cover α) (P : α → Prop) (d : ∀ i, Decidable (P i)) :
-    Decidable (∀ x, P x) := by
-  letI : DecidablePred P := d
-  exact decidable_of_iff (∀ x ∈ l.xs, P x)
-    ⟨fun h x => h x (l.all x),fun h x _ => h x⟩
-
 def select (l : Lift.Cover α) (P : α → Prop) [DecidablePred P] (h : ∃ i, P i) :
     {i : α // P i} := by
   let result := l.xs.find? (fun x => decide (P x))
