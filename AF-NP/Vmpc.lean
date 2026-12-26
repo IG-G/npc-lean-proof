@@ -1,13 +1,12 @@
-import CountBase
+import Lift
 
 /-!
 The correspondence with the one-level VMPC function of Zoltak (FSE 2004).
 With the successor S(x) = x + 1 mod n, VMPC maps P to the permutation
 Q[x] = P[P[P[x]] + 1], that is Q = P S P P in right-to-left composition.
 The equation C = R R X R holds exactly when the inverse of C is the VMPC
-value of the inverse of R. Taking inverses is a bijection between the two
-solution sets, so fibre sizes agree, and image membership for VMPC is the
-language `Reduction.Member` applied to the table of the inverse.
+value of the inverse of R, so image membership for VMPC is the language
+`Reduction.Member` applied to the table of the inverse.
 -/
 namespace Lift
 
@@ -47,17 +46,6 @@ theorem vmpc_iff (C R : Perm (Fin n)) :
     simp only [vmpc, Perm.inv, Perm.left, succMod_physical] at e
     exact (congrArg C.f e).symm.trans (C.right _)
 
-/-- The VMPC preimages of a table Q. -/
-def VmpcPreimages (Q : Fin n → Fin n) := {P : Perm (Fin n) // ∀ x, Q x = vmpc P x}
-
-/-- Taking the inverse of R maps the solutions of C = R R X R onto the
-VMPC preimages of the inverse of C. -/
-def vmpcIso (C : Perm (Fin n)) :
-    Count.Iso (Solutions C.f physical) (VmpcPreimages C.g) :=
-  ⟨fun R => ⟨R.val.inv, (vmpc_iff C R.val).mp R.property⟩,
-   fun P => ⟨P.val.inv, (vmpc_iff C P.val.inv).mpr P.property⟩,
-   fun _ => rfl, fun _ => rfl⟩
-
 /-- A table lies in the image of VMPC exactly when the table of its inverse
 lies in the image of R ↦ R R X R. -/
 theorem image_iff (Q : Perm (Fin n)) :
@@ -89,7 +77,6 @@ theorem image_member (pos : 0 < n) (Q : Perm (Fin n)) :
 #print axioms physical_succMod
 #print axioms succMod_val
 #print axioms vmpc_iff
-#print axioms vmpcIso
 #print axioms image_iff
 #print axioms image_member
 

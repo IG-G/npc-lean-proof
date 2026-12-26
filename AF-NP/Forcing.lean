@@ -1,5 +1,5 @@
 /-!
-Section 172, the forcing observation in the general form.
+The forcing observation in the general form.
 
 `GraphColouring` proves this gadget by gadget, for the parts that the
 construction creates, and assembles the instances in `Solves.forced`.

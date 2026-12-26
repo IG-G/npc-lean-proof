@@ -1,13 +1,12 @@
 import Tape
 
 /-!
-Every definition that the statements of
-`TreeTime.TapeBridge.unrestricted_np_complete` (TapeTotal.lean) and
-`TreeTime.DefinitionAudit.finite_complete` (DefinitionAudit.lean) mention,
+Every definition that the statement of
+`TreeTime.TapeBridge.unrestricted_np_complete` (TapeTotal.lean) mentions,
 apart from the one-tape machine of Tape.lean and the enumeration of
 Cover.lean. This module imports nothing else from the development, so
-these three files are all that has to be read to know what the two
-theorems state. None of the definitions below depends on the reduction.
+these three files are all that has to be read to know what the theorem
+states. None of the definitions below depends on the reduction.
 -/
 namespace TreeTime
 
@@ -139,53 +138,3 @@ def Decides (L : Bits → Prop) : Prop :=
     ∀ w, L w ↔ ∃ z t, m.accept (m.run w z t).state = true
 
 end TreeTime.TapeBridge
-
-/-! The elementary restatement of `finite_complete`: finite choice strings,
-one observation time and ordinary bijections with modular arithmetic. -/
-namespace TreeTime.DefinitionAudit
-
-variable {n : Nat}
-
-def Bij (f : Fin n → Fin n) : Prop :=
-  Function.Injective f ∧ Function.Surjective f
-
-def predMod (h : 0 < n) (i : Fin n) : Fin n :=
-  ⟨(i.val + n - 1) % n, Nat.mod_lt _ h⟩
-
-def rows (c : Fin n → Fin n) := List.ofFn (fun i => (c i).val)
-
-def Reachable (h : 0 < n) (c : Fin n → Fin n) : Prop :=
-  ∃ r : Fin n → Fin n, Bij r ∧ ∀ i, c i = r (r (predMod h (r i)))
-
-def Language (w : List Bool) : Prop :=
-  ∃ (n : Nat) (h : 0 < n) (c : Fin n → Fin n),
-    Bij c ∧ Binary.parse w = some (rows c) ∧ Reachable h c
-
-/-- Only the first T choices can affect a run of T steps. -/
-def extend {T : Nat} (u : Fin T → Bool) (j : Nat) :=
-  if h : j < T then u ⟨j,h⟩ else false
-
-/-- Look at one time T and use exactly T binary choices, with no existential
-time parameter. All such runs must be halted at observation. -/
-def FiniteNP (L : List Bool → Prop) : Prop :=
-  ∃ (S A : Type) (m : TapeMachine S A) (halt : S → Bool) (c k : Nat),
-    Function.Injective m.input ∧ (∀ b, m.input b ≠ m.blank) ∧
-    (∀ s, m.accept s = true → halt s = true) ∧
-    (∀ s a b, halt s = true → m.step s a b = ⟨s,a,.stay⟩) ∧
-    ∀ w : List Bool,
-      let T := c * (w.length+1)^k
-      (∀ u : Fin T → Bool, halt (m.run w (extend u) T).state = true) ∧
-      (L w ↔ ∃ u : Fin T → Bool, m.accept (m.run w (extend u) T).state = true)
-
-/-- Only one fixed choice sequence is used to read the deterministic result.
-The time depends on input length alone. -/
-def FiniteMap (f : List Bool → List Bool) : Prop :=
-  ∃ (S A : Type) (m : TapeMachine S A) (c k : Nat),
-    Function.Injective m.input ∧ (∀ b, m.input b ≠ m.blank) ∧
-    (∀ s a, m.step s a false = m.step s a true) ∧
-    (∀ s a b, m.accept s = true → m.step s a b = ⟨s,a,.stay⟩) ∧
-    ∀ w : List Bool,
-      let r := m.run w (fun _ => false) (c * (w.length+1)^k)
-      m.accept r.state = true ∧ r.head = 0 ∧ r.tape = (m.initial (f w)).tape
-
-end TreeTime.DefinitionAudit
