@@ -96,21 +96,22 @@ def check_kernels(build: Path, env: dict[str, str]) -> None:
 
     claims = [
         "TreeTime.TapeBridge.unrestricted_np_complete",
-        "TreeTime.TapeBridge.physical_reduction",
-        # Statements outside the dependency closure of the main theorem.
-        # Without these the external checkers never see them, however
-        # often the modules are compiled.
-        "Lift.vmpc_iff", "Lift.image_iff", "Lift.image_member",
+        # Statements the paper names that lie outside the dependency
+        # closure of the main theorem. Without these the external checkers
+        # never see them, however often the modules are compiled.
+        "Lift.vmpc_iff", "Lift.image_iff",
         "FourPositions.edge_count", "FourPositions.colour_proper",
         "FourPositions.three_needed",
         "Forcing.parts", "Forcing.onto", "Forcing.cube",
-        # Named in the paper but outside the closure of the main theorem.
-        "GraphSlots.partition_iff", "Completion.complete", "GraphSlots.completion",
-        "Boundary.bands", "TreeTime.Prog.polynomial", "TreeTime.table_complete",
+        "TreeTime.Prog.polynomial", "TreeTime.table_complete",
+        # Further statements of the development, exported by name.
+        "TreeTime.TapeBridge.physical_reduction", "Lift.image_member",
+        "GraphSlots.partition_iff", "GraphSlots.completion", "Completion.complete",
+        "Completion.factor_spare", "Completion.joinTracks",
+        "Boundary.bands", "Boundary.noJoin",
         "FourPositions.joined_irrefl", "FourPositions.joined_symm",
         "GraphSlots.Solves.fixedFirst", "GraphSlots.Solves.fixedMiddle",
         "GraphSlots.Solves.fixedLast",
-        "Completion.factor_spare", "Completion.joinTracks", "Boundary.noJoin",
     ]
     export = build / "claims.ndjson"
     config = build / "nanoda.json"
